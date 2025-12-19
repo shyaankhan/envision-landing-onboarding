@@ -225,22 +225,21 @@ function LandingPagePreview({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-xl overflow-hidden shadow-2xl w-full max-w-5xl h-[600px] flex"
+        className="bg-white rounded-xl overflow-hidden shadow-2xl w-full max-w-5xl max-h-[90vh] sm:h-[600px] flex flex-col sm:flex-row mx-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="flex-1 flex flex-col items-center justify-center p-12 bg-[#f8f7f5]"
-          style={{ width: "66.67%" }}
+          className="flex-1 flex flex-col items-center justify-center p-6 sm:p-12 bg-[#f8f7f5] order-2 sm:order-1"
         >
           {logoUrl && (
             <img
               src={logoUrl}
               alt="Logo"
-              className="w-16 h-16 object-contain mb-6"
+              className="w-12 sm:w-16 h-12 sm:h-16 object-contain mb-4 sm:mb-6"
             />
           )}
           <h1
-            className="text-3xl text-center text-neutral-800 max-w-lg"
+            className="text-xl sm:text-3xl text-center text-neutral-800 max-w-lg"
             style={{
               fontFamily: "'Cormorant Garamond', serif",
               fontWeight: 600,
@@ -253,13 +252,13 @@ function LandingPagePreview({
           </h1>
           <button
             type="button"
-            className="mt-8 px-6 py-2.5 text-white text-sm font-medium rounded cursor-default"
+            className="mt-6 sm:mt-8 px-5 sm:px-6 py-2 sm:py-2.5 text-white text-sm font-medium rounded cursor-default"
             style={{ backgroundColor: brandColor }}
           >
             Create Your Vision
           </button>
         </div>
-        <div className="w-1/3 bg-neutral-200 relative">
+        <div className="w-full sm:w-1/3 h-48 sm:h-auto bg-neutral-200 relative order-1 sm:order-2 flex-shrink-0">
           {coverPhotoUrl ? (
             <img
               src={coverPhotoUrl}
@@ -268,14 +267,14 @@ function LandingPagePreview({
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-neutral-400">
-              <Image className="w-16 h-16" />
+              <Image className="w-12 sm:w-16 h-12 sm:h-16" />
             </div>
           )}
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-lg hover:bg-white transition-colors"
+          className="absolute top-4 right-4 p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-lg hover:bg-white transition-colors z-10"
         >
           <X className="w-5 h-5 text-neutral-600" />
         </button>
@@ -476,7 +475,7 @@ function SpaceCardStep2({
   }
 
   return (
-    <Card className="p-6 space-y-5 bg-neutral-50/50 border-2 border-neutral-200">
+    <Card className="p-4 sm:p-6 space-y-4 sm:space-y-5 bg-neutral-50/50 border-2 border-neutral-200">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-neutral-900 text-white flex items-center justify-center text-sm font-medium">
@@ -509,7 +508,7 @@ function SpaceCardStep2({
           />
         </div>
 
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <Label className="text-sm text-neutral-600">Space Name</Label>
             <Input
@@ -1004,36 +1003,36 @@ export default function Onboarding() {
           onClose={() => setShowPreview(false)}
         />
       )}
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <div className="mb-10">
-          <div className="flex items-center gap-2 text-sm text-neutral-500 mb-4">
+      <div className="max-w-3xl mx-auto px-4 py-6 sm:py-12">
+        <div className="mb-6 sm:mb-10">
+          <div className="flex items-center gap-2 text-sm text-neutral-500 mb-3 sm:mb-4">
             <Building2 className="w-4 h-4" />
             <span>Venue Onboarding</span>
           </div>
-          <h1 className="text-3xl font-semibold text-neutral-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-900 tracking-tight">
             Set up your venue
           </h1>
-          <p className="text-neutral-600 mt-2">
+          <p className="text-sm sm:text-base text-neutral-600 mt-2">
             We'll personalize your AI design experience based on your venue's
             unique spaces and branding.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 mb-8">
+        <div className="flex items-center gap-1 sm:gap-2 mb-6 sm:mb-8">
           {[1, 2, 3].map((s) => (
             <div key={s} className="flex items-center">
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
+                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-medium transition-colors ${
                   step >= s
                     ? "bg-neutral-900 text-white"
                     : "bg-neutral-100 text-neutral-400"
                 }`}
               >
-                {step > s ? <Check className="w-4 h-4" /> : s}
+                {step > s ? <Check className="w-3 h-3 sm:w-4 sm:h-4" /> : s}
               </div>
               {s < 3 && (
                 <div
-                  className={`w-12 h-0.5 ${step > s ? "bg-neutral-900" : "bg-neutral-200"}`}
+                  className={`w-8 sm:w-12 h-0.5 ${step > s ? "bg-neutral-900" : "bg-neutral-200"}`}
                 />
               )}
             </div>
@@ -1050,9 +1049,9 @@ export default function Onboarding() {
           className="space-y-8"
         >
           {step === 1 && (
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">
+                <h2 className="text-lg sm:text-xl font-medium text-neutral-900">
                   Venue Details
                 </h2>
                 <p className="text-sm text-neutral-500">
@@ -1062,7 +1061,7 @@ export default function Onboarding() {
               </div>
 
               <div className="space-y-6">
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label className="text-sm text-neutral-600">
                       Venue Name
@@ -1102,7 +1101,7 @@ export default function Onboarding() {
                     Branding
                   </p>
 
-                  <div className="flex gap-8">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
                     <div>
                       <Label className="text-sm text-neutral-600 mb-2 block">
                         Logo
@@ -1123,7 +1122,7 @@ export default function Onboarding() {
                       />
                     </div>
 
-                    <div className="flex-1">
+                    <div className="col-span-2 sm:col-span-1">
                       <Label className="text-sm text-neutral-600 mb-2 block">
                         Brand Color
                       </Label>
@@ -1168,9 +1167,9 @@ export default function Onboarding() {
           )}
 
           {step === 2 && (
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">
+                <h2 className="text-lg sm:text-xl font-medium text-neutral-900">
                   Your Spaces
                 </h2>
                 <p className="text-sm text-neutral-500">
@@ -1225,9 +1224,9 @@ export default function Onboarding() {
           )}
 
           {step === 3 && (
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">
+                <h2 className="text-lg sm:text-xl font-medium text-neutral-900">
                   Scenes for Each Space
                 </h2>
                 <p className="text-sm text-neutral-500">

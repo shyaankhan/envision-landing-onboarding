@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ArrowRight, Sparkles, Building2, Camera } from "lucide-react";
+import { ArrowRight, Building2, Camera, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function Landing() {
@@ -9,8 +9,7 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-6 w-6 text-gray-900" />
-              <span className="text-xl font-semibold text-gray-900">Envision</span>
+              <img src="/envision-logo.svg" alt="Envision" className="h-8 w-auto" />
             </div>
             <div className="flex items-center gap-6">
               <Link href="/onboarding">
@@ -41,6 +40,26 @@ export default function Landing() {
                   </Button>
                 </Link>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="py-16 sm:py-24">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-10">
+              <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900">
+                See the transformation
+              </h2>
+              <p className="mt-3 text-gray-600">
+                From empty spaces to stunning wedding setups in seconds
+              </p>
+            </div>
+            <div className="rounded-2xl overflow-hidden shadow-xl">
+              <img 
+                src="/before-after.png" 
+                alt="Before and after Envision transformation" 
+                className="w-full h-auto"
+              />
             </div>
           </div>
         </section>

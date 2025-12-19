@@ -174,7 +174,7 @@ function LandingPagePreview({
       <div className="bg-white rounded-xl overflow-hidden shadow-2xl w-full max-w-5xl h-[600px] flex" onClick={e => e.stopPropagation()}>
         <div className="flex-1 flex flex-col items-center justify-center p-12 bg-[#f8f7f5]" style={{ width: '66.67%' }}>
           {logoUrl && (
-            <img src={logoUrl} alt="Logo" className="w-24 h-24 object-contain mb-6" />
+            <img src={logoUrl} alt="Logo" className="w-16 h-16 object-contain mb-6" />
           )}
           <h1 
             className="text-3xl text-center text-neutral-800 max-w-lg"

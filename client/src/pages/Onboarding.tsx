@@ -23,11 +23,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import {
-  venueOnboardingSchema,
-  type VenueOnboardingData,
-} from "@shared/schema";
-import { apiRequest } from "@/lib/queryClient";
 import { z } from "zod";
 
 const formSchema = z.object({
@@ -856,6 +851,8 @@ export default function Onboarding() {
     new Set([0]),
   );
   const [showPreview, setShowPreview] = useState(false);
+  const [venueId, setVenueId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -905,25 +902,26 @@ export default function Onboarding() {
 
   const submitMutation = useMutation({
     mutationFn: async (data: FormData) => {
-      const payload: VenueOnboardingData = {
-        venueName: data.venueName,
-        venueLocation: data.venueLocation,
-        logoUrl: data.logoUrl,
-        coverPhotoUrl: data.coverPhotoUrl,
-        brandColor: data.brandColor,
-        spaces: data.spaces.map((space) => ({
-          name: space.name,
-          description: space.description,
-          maxCapacity: space.maxCapacity,
-          imageUrl: space.imageUrl,
-          scenes: (space.scenes || []).map((scene) => ({
-            name: scene.name,
-            description: scene.description,
-            floorplanUrls: scene.floorplanUrls || [],
+      if (!venueId) throw new Error("Venue ID is required");
+      const res = await fetch("/api/venues/onboard/step3", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          venueId,
+          spaces: data.spaces.map((space) => ({
+            name: space.name,
+            description: space.description || undefined,
+            maxCapacity: space.maxCapacity || undefined,
+            imageUrl: space.imageUrl || undefined,
+            scenes: (space.scenes || []).map((scene) => ({
+              name: scene.name,
+              description: scene.description || undefined,
+              floorplanUrls: scene.floorplanUrls || [],
+            })),
           })),
-        })),
-      };
-      const res = await apiRequest("POST", "/api/venues/onboard", payload);
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to save");
       return res.json();
     },
     onSuccess: () => {
@@ -942,13 +940,80 @@ export default function Onboarding() {
     },
   });
 
+  const saveStep1 = async () => {
+    const data = form.getValues();
+    const res = await fetch("/api/venues/onboard/step1", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        venueId: venueId || undefined,
+        venueName: data.venueName,
+        venueLocation: data.venueLocation,
+        logoUrl: data.logoUrl || undefined,
+        coverPhotoUrl: data.coverPhotoUrl || undefined,
+        brandColor: data.brandColor || undefined,
+      }),
+    });
+    if (!res.ok) throw new Error("Failed to save");
+    const result = await res.json();
+    setVenueId(result.venueId);
+    return result.venueId;
+  };
+
+  const saveStep2 = async (currentVenueId: string) => {
+    const data = form.getValues();
+    const res = await fetch("/api/venues/onboard/step2", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        venueId: currentVenueId,
+        spaces: data.spaces.map((space) => ({
+          name: space.name,
+          description: space.description || undefined,
+          maxCapacity: space.maxCapacity || undefined,
+          imageUrl: space.imageUrl || undefined,
+        })),
+      }),
+    });
+    if (!res.ok) throw new Error("Failed to save");
+    return res.json();
+  };
+
   const nextStep = async () => {
     if (step === 1) {
       const valid = await trigger(["venueName", "venueLocation"]);
-      if (valid) setStep(2);
+      if (valid) {
+        setIsSaving(true);
+        try {
+          await saveStep1();
+          setStep(2);
+        } catch (error) {
+          toast({
+            title: "Error saving",
+            description: "Failed to save your progress. Please try again.",
+            variant: "destructive",
+          });
+        } finally {
+          setIsSaving(false);
+        }
+      }
     } else if (step === 2) {
       const valid = await trigger("spaces");
-      if (valid) setStep(3);
+      if (valid && venueId) {
+        setIsSaving(true);
+        try {
+          await saveStep2(venueId);
+          setStep(3);
+        } catch (error) {
+          toast({
+            title: "Error saving",
+            description: "Failed to save your progress. Please try again.",
+            variant: "destructive",
+          });
+        } finally {
+          setIsSaving(false);
+        }
+      }
     }
   };
 
@@ -1263,8 +1328,8 @@ export default function Onboarding() {
             )}
 
             {step < 3 ? (
-              <Button type="button" onClick={nextStep}>
-                Continue <ChevronRight className="w-4 h-4 ml-1" />
+              <Button type="button" onClick={nextStep} disabled={isSaving}>
+                {isSaving ? "Saving..." : "Continue"} {!isSaving && <ChevronRight className="w-4 h-4 ml-1" />}
               </Button>
             ) : (
               <Button

@@ -9,7 +9,8 @@ export default function Landing() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-2">
-              <img src="/envision-logo.svg" alt="Envision" className="h-8 w-auto" />
+              <Sparkles className="h-6 w-6 text-gray-900" />
+              <span className="text-xl font-semibold text-gray-900">Envision</span>
             </div>
             <div className="flex items-center gap-6">
               <Link href="/onboarding">

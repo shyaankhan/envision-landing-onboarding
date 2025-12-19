@@ -434,8 +434,8 @@ function SpaceCardStep2({
             </div>
           )}
 
-          <div className="flex-1 p-3 flex items-center justify-between">
-            <div className="min-w-0">
+          <div className="flex-1 p-3 flex items-center justify-between overflow-hidden">
+            <div className="min-w-0 flex-1">
               <h3 className="font-medium text-neutral-900 truncate">
                 {spaceName || `Space ${index + 1}`}
               </h3>
@@ -448,7 +448,7 @@ function SpaceCardStep2({
                 )}
               </div>
               {spaceDescription && (
-                <p className="text-sm text-neutral-500 truncate mt-1">
+                <p className="text-sm text-neutral-500 truncate mt-1 w-full">
                   {spaceDescription}
                 </p>
               )}

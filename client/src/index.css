@@ -1,0 +1,387 @@
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .all-\[unset\] {
+    all: unset;
+  }
+}
+
+:root {
+  --button: 0px 1px 2px 0px rgba(0, 0, 0, 0.09);
+  --button-2: 0px 1px 1px 0px rgba(0, 0, 0, 0.15);
+  --button-destructive: 0px 0px 12px -1px rgba(235, 87, 87, 1);
+  --command-bar: 0px 16px 70px 0px rgba(0, 0, 0, 0.5);
+  --decorationblue: rgba(78, 167, 252, 1);
+  --decorationgreen: rgba(76, 183, 130, 1);
+  --decorationgrey: rgba(149, 162, 179, 1);
+  --decorationmustard: rgba(151, 130, 0, 1);
+  --decorationorange: rgba(242, 153, 74, 1);
+  --decorationpurple: rgba(187, 135, 252, 1);
+  --decorationred: rgba(235, 87, 87, 1);
+  --decorationred-light: rgba(250, 101, 99, 1);
+  --decorationteal: rgba(0, 178, 191, 1);
+  --decorationyellow: rgba(242, 201, 76, 1);
+  --dropdown: 0px 7px 32px 0px rgba(0, 0, 0, 0.35);
+  --dropdown-2: 0px 4px 24px 0px rgba(0, 0, 0, 0.2);
+  --dropdown-blur: 0px 4px 24px 0px rgba(0, 0, 0, 0.2);
+  --grey-151621: rgba(21, 22, 33, 1);
+  --grey-19-1a-23: rgba(25, 26, 35, 1);
+  --grey-1c-1d-2a: rgba(28, 29, 42, 1);
+  --grey-1d-1e-2b: rgba(29, 30, 43, 1);
+  --grey-1f-2130: rgba(31, 33, 48, 1);
+  --grey-2123-2e: rgba(33, 35, 46, 1);
+  --grey-2627-3b: rgba(38, 39, 59, 1);
+  --grey-2629-3e: rgba(38, 41, 62, 1);
+  --grey-272832: rgba(39, 40, 50, 1);
+  --grey-29-2a-35: rgba(41, 42, 53, 1);
+  --grey-29-2b-41: rgba(41, 43, 65, 1);
+  --grey-2c-2d-3c: rgba(44, 45, 60, 1);
+  --grey-2c-2d-42: rgba(44, 45, 66, 1);
+  --grey-313248: rgba(49, 50, 72, 1);
+  --grey-39-3a-4b: rgba(57, 58, 75, 1);
+  --grey-3c-3d-53: rgba(60, 61, 83, 1);
+  --grey-444556: rgba(68, 69, 86, 1);
+  --grey-4c-4f-6b: rgba(76, 79, 107, 1);
+  --grey-4d-4f-69: rgba(77, 79, 105, 1);
+  --grey-6b-6f-76: rgba(107, 111, 118, 1);
+  --grey-858699: rgba(133, 134, 153, 1);
+  --grey-8d-8ba-3: rgba(141, 139, 163, 1);
+  --greyb-0b-5c-0: rgba(176, 181, 192, 1);
+  --greyd-2d-3e-0: rgba(210, 211, 224, 1);
+  --greye-0e-1ec: rgba(224, 225, 236, 1);
+  --greyeeeffc: rgba(238, 239, 252, 1);
+  --greyffffff: rgba(255, 255, 255, 1);
+  --issue-title-medium-font-family: "Inter", Helvetica;
+  --issue-title-medium-font-size: 22px;
+  --issue-title-medium-font-style: normal;
+  --issue-title-medium-font-weight: 500;
+  --issue-title-medium-letter-spacing: 0px;
+  --issue-title-medium-line-height: normal;
+  --issue-title-regular-font-family: "Inter", Helvetica;
+  --issue-title-regular-font-size: 22px;
+  --issue-title-regular-font-style: normal;
+  --issue-title-regular-font-weight: 400;
+  --issue-title-regular-letter-spacing: 0px;
+  --issue-title-regular-line-height: normal;
+  --large-medium-font-family: "Inter", Helvetica;
+  --large-medium-font-size: 18px;
+  --large-medium-font-style: normal;
+  --large-medium-font-weight: 500;
+  --large-medium-letter-spacing: 0px;
+  --large-medium-line-height: normal;
+  --large-regular-font-family: "Inter", Helvetica;
+  --large-regular-font-size: 18px;
+  --large-regular-font-style: normal;
+  --large-regular-font-weight: 400;
+  --large-regular-letter-spacing: 0px;
+  --large-regular-line-height: 28.799999237060547px;
+  --micro-medium-font-family: "Inter", Helvetica;
+  --micro-medium-font-size: 11px;
+  --micro-medium-font-style: normal;
+  --micro-medium-font-weight: 500;
+  --micro-medium-letter-spacing: 0px;
+  --micro-medium-line-height: 110%;
+  --micro-regular-font-family: "Inter", Helvetica;
+  --micro-regular-font-size: 11px;
+  --micro-regular-font-style: normal;
+  --micro-regular-font-weight: 400;
+  --micro-regular-letter-spacing: 0px;
+  --micro-regular-line-height: 110%;
+  --mini-medium-font-family: "Inter", Helvetica;
+  --mini-medium-font-size: 12px;
+  --mini-medium-font-style: normal;
+  --mini-medium-font-weight: 500;
+  --mini-medium-letter-spacing: 0px;
+  --mini-medium-line-height: normal;
+  --mini-regular-font-family: "Inter", Helvetica;
+  --mini-regular-font-size: 12px;
+  --mini-regular-font-style: normal;
+  --mini-regular-font-weight: 400;
+  --mini-regular-letter-spacing: 0px;
+  --mini-regular-line-height: normal;
+  --normal-medium-font-family: "Inter", Helvetica;
+  --normal-medium-font-size: 15px;
+  --normal-medium-font-style: normal;
+  --normal-medium-font-weight: 500;
+  --normal-medium-letter-spacing: 0px;
+  --normal-medium-line-height: 22px;
+  --normal-regular-font-family: "Inter", Helvetica;
+  --normal-regular-font-size: 15px;
+  --normal-regular-font-style: normal;
+  --normal-regular-font-weight: 400;
+  --normal-regular-letter-spacing: 0px;
+  --normal-regular-line-height: 22px;
+  --primary-212234: rgba(33, 34, 52, 1);
+  --primary-222342: rgba(34, 35, 66, 1);
+  --primary-242546: rgba(36, 37, 70, 1);
+  --primary-2a-2b-51: rgba(42, 43, 81, 1);
+  --primary-3746-6c: rgba(55, 70, 108, 1);
+  --primary-57-5bc-7: rgba(87, 91, 199, 1);
+  --primary-5c-6-7c-7: rgba(92, 103, 199, 1);
+  --primary-5e-6ad-2: rgba(94, 106, 210, 1);
+  --primary-66-6be-2: rgba(102, 107, 226, 1);
+  --primary-6c-7-9ff: rgba(108, 121, 255, 1);
+  --primary-6e-7-9d-6: rgba(110, 121, 214, 1);
+  --primary-747-7f-0: rgba(116, 119, 240, 1);
+  --small-medium-font-family: "Inter", Helvetica;
+  --small-medium-font-size: 13px;
+  --small-medium-font-style: normal;
+  --small-medium-font-weight: 500;
+  --small-medium-letter-spacing: 0px;
+  --small-medium-line-height: normal;
+  --small-regular-font-family: "Inter", Helvetica;
+  --small-regular-font-size: 13px;
+  --small-regular-font-style: normal;
+  --small-regular-font-weight: 400;
+  --small-regular-letter-spacing: 0px;
+  --small-regular-line-height: normal;
+  --title1-medium-font-family: "Inter", Helvetica;
+  --title1-medium-font-size: 36px;
+  --title1-medium-font-style: normal;
+  --title1-medium-font-weight: 500;
+  --title1-medium-letter-spacing: 0px;
+  --title1-medium-line-height: normal;
+  --title1-regular-font-family: "Inter", Helvetica;
+  --title1-regular-font-size: 36px;
+  --title1-regular-font-style: normal;
+  --title1-regular-font-weight: 400;
+  --title1-regular-letter-spacing: 0px;
+  --title1-regular-line-height: normal;
+  --title2-medium-font-family: "Inter", Helvetica;
+  --title2-medium-font-size: 24px;
+  --title2-medium-font-style: normal;
+  --title2-medium-font-weight: 500;
+  --title2-medium-letter-spacing: 0px;
+  --title2-medium-line-height: normal;
+  --title2-regular-font-family: "Inter", Helvetica;
+  --title2-regular-font-size: 24px;
+  --title2-regular-font-style: normal;
+  --title2-regular-font-weight: 400;
+  --title2-regular-letter-spacing: 0px;
+  --title2-regular-line-height: normal;
+  --title3-medium-font-family: "Inter", Helvetica;
+  --title3-medium-font-size: 20px;
+  --title3-medium-font-style: normal;
+  --title3-medium-font-weight: 500;
+  --title3-medium-letter-spacing: 0px;
+  --title3-medium-line-height: normal;
+  --title3-regular-font-family: "Inter", Helvetica;
+  --title3-regular-font-size: 20px;
+  --title3-regular-font-style: normal;
+  --title3-regular-font-weight: 400;
+  --title3-regular-letter-spacing: 0px;
+  --title3-regular-line-height: normal;
+  --tooltip: 0px 2px 4px 0px rgba(0, 0, 0, 0.1);
+  --uiapp-background: rgba(24, 25, 33, 1);
+  --uibackground: rgba(124, 124, 164, 0.12);
+  --uibackground-command-bar: rgba(29, 30, 43, 0.5);
+  --uibackground-issue: rgba(89, 89, 116, 0.25);
+  --uibackground-sub-issue: rgba(19, 20, 32, 0.3);
+  --uibackground-text-button: rgba(89, 89, 116, 0.31);
+  --uiborder-command-bar: rgba(82, 82, 111, 0.44);
+  --uibutton-background: rgba(133, 134, 152, 0.2);
+  --uibutton-issues: rgba(89, 89, 116, 0.25);
+  --uibutton-issues-border-hover: rgba(94, 93, 123, 0.44);
+  --uibutton-issues-hover: rgba(104, 107, 134, 0.24);
+  --uicaret: rgba(110, 94, 210, 1);
+  --uicheckbox-border: rgba(220, 216, 254, 0.31);
+  --uidivider: rgba(82, 82, 111, 0.25);
+  --uifile-background: rgba(67, 69, 99, 0.17);
+  --uiicon-default: rgba(220, 216, 254, 0.56);
+  --uiicon-default-2: rgba(220, 216, 254, 0.31);
+  --uiletter-background: rgba(149, 149, 189, 0.12);
+  --uisub-issue-hover: rgba(27, 28, 41, 0.4);
+  --uitooltip-background: rgba(32, 33, 40, 1);
+  --uiurl-button: rgba(67, 69, 99, 0.17);
+}
+
+:root {
+  --animate-spin: spin 1s linear infinite;
+}
+
+.animate-fade-in {
+  animation: fade-in 1s var(--animation-delay, 0s) ease forwards;
+}
+
+.animate-fade-up {
+  animation: fade-up 1s var(--animation-delay, 0s) ease forwards;
+}
+
+.animate-marquee {
+  animation: marquee var(--duration) infinite linear;
+}
+
+.animate-marquee-vertical {
+  animation: marquee-vertical var(--duration) linear infinite;
+}
+
+.animate-shimmer {
+  animation: shimmer 8s infinite;
+}
+
+.animate-spin {
+  animation: var(--animate-spin);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes image-glow {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.74, 0.25, 0.76, 1);
+  }
+
+  10% {
+    opacity: 0.7;
+    animation-timing-function: cubic-bezier(0.12, 0.01, 0.08, 0.99);
+  }
+
+  to {
+    opacity: 0.4;
+  }
+}
+
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  90%,
+  to {
+    background-position: calc(-100% - var(--shimmer-width)) 0;
+  }
+
+  30%,
+  60% {
+    background-position: calc(100% + var(--shimmer-width)) 0;
+  }
+}
+
+@keyframes marquee {
+  0% {
+    transform: translate(0);
+  }
+
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+  }
+}
+
+@keyframes marquee-vertical {
+  0% {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+  }
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 47.4% 11.2%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+
+    --card: transparent;
+    --card-foreground: 222.2 47.4% 11.2%;
+
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 100% 50%;
+    --destructive-foreground: 210 40% 98%;
+
+    --ring: 215 20.2% 65.1%;
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 224 71% 4%;
+    --foreground: 213 31% 91%;
+
+    --muted: 223 47% 11%;
+    --muted-foreground: 215.4 16.3% 56.9%;
+
+    --accent: 216 34% 17%;
+    --accent-foreground: 210 40% 98%;
+
+    --popover: 224 71% 4%;
+    --popover-foreground: 215 20.2% 65.1%;
+
+    --border: 216 34% 17%;
+    --input: 216 34% 17%;
+
+    --card: transparent;
+    --card-foreground: 213 31% 91%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 1.2%;
+
+    --secondary: 222.2 47.4% 11.2%;
+    --secondary-foreground: 210 40% 98%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
+
+    --ring: 216 34% 17%;
+
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}

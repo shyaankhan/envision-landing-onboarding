@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { Plus, Trash2, Upload, X, Check, ChevronRight, MapPin, Building2 } from "lucide-react";
+import { Plus, Trash2, Upload, X, Check, ChevronRight, MapPin, Building2, Image } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,6 +11,28 @@ import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { venueOnboardingSchema, type VenueOnboardingData } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
+import { z } from "zod";
+
+const formSchema = z.object({
+  venueName: z.string().min(1, "Venue name is required"),
+  venueLocation: z.string().min(1, "Location is required"),
+  contactName: z.string().optional(),
+  contactEmail: z.string().email("Invalid email").optional().or(z.literal("")),
+  contactPhone: z.string().optional(),
+  spaces: z.array(z.object({
+    name: z.string().min(1, "Space name is required"),
+    description: z.string().optional(),
+    maxCapacity: z.number().min(1).optional(),
+    imageUrl: z.string().optional(),
+    scenes: z.array(z.object({
+      name: z.string().min(1, "Scene name is required"),
+      description: z.string().optional(),
+      floorplanUrls: z.array(z.string()).optional(),
+    })).optional().default([]),
+  })).min(1, "At least one space is required"),
+});
+
+type FormData = z.infer<typeof formSchema>;
 
 function FileUpload({ 
   onUpload, 
@@ -89,105 +111,22 @@ function FileUpload({
   );
 }
 
-function SceneCard({ 
+function SpaceCardStep2({ 
   index, 
-  spaceIndex, 
-  control, 
-  register, 
-  remove,
-  errors 
-}: { 
-  index: number;
-  spaceIndex: number;
-  control: any;
-  register: any;
-  remove: () => void;
-  errors: any;
-}) {
-  const [floorplans, setFloorplans] = useState<string[]>([]);
-
-  return (
-    <div className="p-4 border border-neutral-200 rounded-lg bg-white space-y-4">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-neutral-700">Scene {index + 1}</span>
-        <button type="button" onClick={remove} className="p-1 hover:bg-neutral-100 rounded">
-          <Trash2 className="w-4 h-4 text-neutral-400" />
-        </button>
-      </div>
-      
-      <div className="space-y-3">
-        <div>
-          <Label className="text-sm text-neutral-600">Scene Name</Label>
-          <Input 
-            {...register(`spaces.${spaceIndex}.scenes.${index}.name`)}
-            placeholder="e.g., Wedding Ceremony, Cocktail Hour"
-            className="mt-1"
-          />
-          {errors?.spaces?.[spaceIndex]?.scenes?.[index]?.name && (
-            <p className="text-xs text-red-500 mt-1">{errors.spaces[spaceIndex].scenes[index].name.message}</p>
-          )}
-        </div>
-        
-        <div>
-          <Label className="text-sm text-neutral-600">Scene Description</Label>
-          <Textarea 
-            {...register(`spaces.${spaceIndex}.scenes.${index}.description`)}
-            placeholder="Describe how this scene setup should look..."
-            className="mt-1 min-h-[80px]"
-          />
-        </div>
-        
-        <div>
-          <Label className="text-sm text-neutral-600">Floorplans (Optional)</Label>
-          <FileUpload
-            multiple
-            accept="image/*,application/pdf"
-            onUpload={(urls) => {
-              setFloorplans(prev => [...prev, ...urls]);
-            }}
-            hint="Upload floorplan images or PDFs"
-          />
-          {floorplans.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-2">
-              {floorplans.map((url, i) => (
-                <div key={i} className="relative">
-                  <img src={url} alt={`Floorplan ${i + 1}`} className="w-16 h-16 object-cover rounded" />
-                  <button
-                    type="button"
-                    onClick={() => setFloorplans(prev => prev.filter((_, idx) => idx !== i))}
-                    className="absolute -top-1 -right-1 p-0.5 bg-white rounded-full shadow-sm"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function SpaceCard({ 
-  index, 
-  control, 
   register, 
   remove,
   errors,
-  setValue
+  setValue,
+  watch
 }: { 
   index: number;
-  control: any;
   register: any;
   remove: () => void;
   errors: any;
   setValue: any;
+  watch: any;
 }) {
-  const { fields: sceneFields, append: appendScene, remove: removeScene } = useFieldArray({
-    control,
-    name: `spaces.${index}.scenes`
-  });
+  const imageUrl = watch(`spaces.${index}.imageUrl`);
 
   return (
     <Card className="p-6 space-y-5 bg-neutral-50/50">
@@ -196,7 +135,7 @@ function SpaceCard({
           <div className="w-8 h-8 rounded-full bg-neutral-900 text-white flex items-center justify-center text-sm font-medium">
             {index + 1}
           </div>
-          <span className="font-medium text-neutral-900">Space Details</span>
+          <span className="font-medium text-neutral-900">Space {index + 1}</span>
         </div>
         <button type="button" onClick={remove} className="p-2 hover:bg-neutral-100 rounded-lg transition-colors">
           <Trash2 className="w-4 h-4 text-neutral-400" />
@@ -241,44 +180,139 @@ function SpaceCard({
           <Label className="text-sm text-neutral-600">Space Image (Canvas)</Label>
           <FileUpload
             onUpload={(urls) => setValue(`spaces.${index}.imageUrl`, urls[0] || "")}
+            currentUrl={imageUrl}
             hint="Must be high quality, a clear photo of the empty space. Anything in this photo will likely be shown in the output. The camera perspective will be represented in the output since this image will serve as the 'Canvas'."
           />
         </div>
       </div>
+    </Card>
+  );
+}
+
+function SpaceScenesCard({ 
+  spaceIndex,
+  spaceName,
+  spaceImage,
+  control,
+  register,
+  errors
+}: { 
+  spaceIndex: number;
+  spaceName: string;
+  spaceImage?: string;
+  control: any;
+  register: any;
+  errors: any;
+}) {
+  const { fields: sceneFields, append: appendScene, remove: removeScene } = useFieldArray({
+    control,
+    name: `spaces.${spaceIndex}.scenes`
+  });
+
+  const [floorplansByScene, setFloorplansByScene] = useState<Record<number, string[]>>({});
+
+  return (
+    <Card className="p-6 space-y-5 bg-neutral-50/50">
+      <div className="flex items-start gap-4">
+        {spaceImage ? (
+          <div className="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-neutral-200">
+            <img src={spaceImage} alt={spaceName} className="w-full h-full object-cover" />
+          </div>
+        ) : (
+          <div className="w-20 h-20 rounded-lg bg-neutral-200 flex items-center justify-center flex-shrink-0">
+            <Image className="w-8 h-8 text-neutral-400" />
+          </div>
+        )}
+        <div className="flex-1">
+          <h3 className="font-medium text-neutral-900 text-lg">{spaceName || `Space ${spaceIndex + 1}`}</h3>
+          <p className="text-sm text-neutral-500 mt-1">Add scenes for this space</p>
+        </div>
+      </div>
 
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <Label className="text-sm font-medium text-neutral-700">Scenes</Label>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => appendScene({ name: "", description: "", floorplanUrls: [] })}
-            className="text-xs"
-          >
-            <Plus className="w-3 h-3 mr-1" /> Add Scene
-          </Button>
-        </div>
-        
         {sceneFields.length === 0 && (
-          <p className="text-sm text-neutral-500 py-4 text-center border border-dashed border-neutral-200 rounded-lg">
+          <p className="text-sm text-neutral-500 py-6 text-center border border-dashed border-neutral-200 rounded-lg">
             No scenes added yet. Add at least one scene for this space.
           </p>
         )}
         
-        <div className="space-y-3">
-          {sceneFields.map((field, sceneIndex) => (
-            <SceneCard
-              key={field.id}
-              index={sceneIndex}
-              spaceIndex={index}
-              control={control}
-              register={register}
-              remove={() => removeScene(sceneIndex)}
-              errors={errors}
-            />
-          ))}
-        </div>
+        {sceneFields.map((field, sceneIndex) => (
+          <div key={field.id} className="p-4 border border-neutral-200 rounded-lg bg-white space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-neutral-700">Scene {sceneIndex + 1}</span>
+              <button type="button" onClick={() => removeScene(sceneIndex)} className="p-1 hover:bg-neutral-100 rounded">
+                <Trash2 className="w-4 h-4 text-neutral-400" />
+              </button>
+            </div>
+            
+            <div className="space-y-3">
+              <div>
+                <Label className="text-sm text-neutral-600">Scene Name</Label>
+                <Input 
+                  {...register(`spaces.${spaceIndex}.scenes.${sceneIndex}.name`)}
+                  placeholder="e.g., Wedding Ceremony, Cocktail Hour"
+                  className="mt-1"
+                />
+                {errors?.spaces?.[spaceIndex]?.scenes?.[sceneIndex]?.name && (
+                  <p className="text-xs text-red-500 mt-1">{errors.spaces[spaceIndex].scenes[sceneIndex].name.message}</p>
+                )}
+              </div>
+              
+              <div>
+                <Label className="text-sm text-neutral-600">Scene Description</Label>
+                <Textarea 
+                  {...register(`spaces.${spaceIndex}.scenes.${sceneIndex}.description`)}
+                  placeholder="Describe how this scene setup should look..."
+                  className="mt-1 min-h-[80px]"
+                />
+              </div>
+              
+              <div>
+                <Label className="text-sm text-neutral-600">Floorplans (Optional)</Label>
+                <FileUpload
+                  multiple
+                  accept="image/*,application/pdf"
+                  onUpload={(urls) => {
+                    setFloorplansByScene(prev => ({
+                      ...prev,
+                      [sceneIndex]: [...(prev[sceneIndex] || []), ...urls]
+                    }));
+                  }}
+                  hint="Upload floorplan images or PDFs"
+                />
+                {floorplansByScene[sceneIndex]?.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {floorplansByScene[sceneIndex].map((url, i) => (
+                      <div key={i} className="relative">
+                        <img src={url} alt={`Floorplan ${i + 1}`} className="w-16 h-16 object-cover rounded" />
+                        <button
+                          type="button"
+                          onClick={() => setFloorplansByScene(prev => ({
+                            ...prev,
+                            [sceneIndex]: prev[sceneIndex].filter((_, idx) => idx !== i)
+                          }))}
+                          className="absolute -top-1 -right-1 p-0.5 bg-white rounded-full shadow-sm"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => appendScene({ name: "", description: "", floorplanUrls: [] })}
+          className="w-full"
+        >
+          <Plus className="w-4 h-4 mr-2" /> Add Scene
+        </Button>
       </div>
     </Card>
   );
@@ -289,28 +323,48 @@ export default function Onboarding() {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
 
-  const form = useForm<VenueOnboardingData>({
-    resolver: zodResolver(venueOnboardingSchema),
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       venueName: "",
       venueLocation: "",
       contactName: "",
       contactEmail: "",
       contactPhone: "",
-      spaces: [{ name: "", description: "", maxCapacity: undefined, imageUrl: "", scenes: [{ name: "", description: "", floorplanUrls: [] }] }]
+      spaces: [{ name: "", description: "", maxCapacity: undefined, imageUrl: "", scenes: [] }]
     }
   });
 
-  const { register, control, handleSubmit, formState: { errors }, trigger, setValue } = form;
+  const { register, control, handleSubmit, formState: { errors }, trigger, setValue, watch } = form;
 
   const { fields: spaceFields, append: appendSpace, remove: removeSpace } = useFieldArray({
     control,
     name: "spaces"
   });
 
+  const spaces = watch("spaces");
+
   const submitMutation = useMutation({
-    mutationFn: async (data: VenueOnboardingData) => {
-      const res = await apiRequest("POST", "/api/venues/onboard", data);
+    mutationFn: async (data: FormData) => {
+      const payload: VenueOnboardingData = {
+        venueName: data.venueName,
+        venueLocation: data.venueLocation,
+        contactName: data.contactName,
+        contactEmail: data.contactEmail,
+        contactPhone: data.contactPhone,
+        spaces: data.spaces.map(space => ({
+          name: space.name,
+          description: space.description,
+          maxCapacity: space.maxCapacity,
+          imageUrl: space.imageUrl,
+          scenes: (space.scenes || []).map(scene => ({
+            name: scene.name,
+            description: scene.description,
+            floorplanUrls: scene.floorplanUrls || [],
+          }))
+        }))
+      };
+      const res = await apiRequest("POST", "/api/venues/onboard", payload);
       return res.json();
     },
     onSuccess: () => {
@@ -324,15 +378,20 @@ export default function Onboarding() {
 
   const nextStep = async () => {
     if (step === 1) {
-      const valid = await trigger(["venueName", "venueLocation"]);
+      const valid = await trigger(["venueName", "venueLocation", "contactName", "contactEmail", "contactPhone"]);
       if (valid) setStep(2);
     } else if (step === 2) {
-      const valid = await trigger(["contactName", "contactEmail", "contactPhone"]);
+      const valid = await trigger("spaces");
       if (valid) setStep(3);
     }
   };
 
-  const onSubmit = (data: VenueOnboardingData) => {
+  const onSubmit = (data: FormData) => {
+    const hasAllScenes = data.spaces.every(space => space.scenes && space.scenes.length > 0);
+    if (!hasAllScenes) {
+      toast({ title: "Missing Scenes", description: "Please add at least one scene for each space.", variant: "destructive" });
+      return;
+    }
     submitMutation.mutate(data);
   };
 
@@ -385,8 +444,8 @@ export default function Onboarding() {
           {step === 1 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">Venue Information</h2>
-                <p className="text-sm text-neutral-500">Basic details about your venue</p>
+                <h2 className="text-xl font-medium text-neutral-900">Venue & Contact Information</h2>
+                <p className="text-sm text-neutral-500">Tell us about your venue and who to contact</p>
               </div>
 
               <div className="space-y-4">
@@ -412,6 +471,44 @@ export default function Onboarding() {
                   </div>
                   {errors.venueLocation && <p className="text-xs text-red-500 mt-1">{errors.venueLocation.message}</p>}
                 </div>
+
+                <div className="border-t border-neutral-100 pt-4 mt-6">
+                  <p className="text-sm font-medium text-neutral-700 mb-4">Contact Details</p>
+                  
+                  <div className="space-y-4">
+                    <div>
+                      <Label className="text-sm text-neutral-600">Contact Name</Label>
+                      <Input 
+                        {...register("contactName")}
+                        placeholder="Jane Smith"
+                        className="mt-1"
+                      />
+                    </div>
+
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-sm text-neutral-600">Email</Label>
+                        <Input 
+                          type="email"
+                          {...register("contactEmail")}
+                          placeholder="jane@venue.com"
+                          className="mt-1"
+                        />
+                        {errors.contactEmail && <p className="text-xs text-red-500 mt-1">{errors.contactEmail.message}</p>}
+                      </div>
+
+                      <div>
+                        <Label className="text-sm text-neutral-600">Phone</Label>
+                        <Input 
+                          type="tel"
+                          {...register("contactPhone")}
+                          placeholder="(555) 123-4567"
+                          className="mt-1"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -419,63 +516,20 @@ export default function Onboarding() {
           {step === 2 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">Contact Details</h2>
-                <p className="text-sm text-neutral-500">Who should we reach out to?</p>
-              </div>
-
-              <div className="space-y-4">
-                <div>
-                  <Label className="text-sm text-neutral-600">Contact Name</Label>
-                  <Input 
-                    {...register("contactName")}
-                    placeholder="Jane Smith"
-                    className="mt-1"
-                  />
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-sm text-neutral-600">Email</Label>
-                    <Input 
-                      type="email"
-                      {...register("contactEmail")}
-                      placeholder="jane@venue.com"
-                      className="mt-1"
-                    />
-                    {errors.contactEmail && <p className="text-xs text-red-500 mt-1">{errors.contactEmail.message}</p>}
-                  </div>
-
-                  <div>
-                    <Label className="text-sm text-neutral-600">Phone</Label>
-                    <Input 
-                      type="tel"
-                      {...register("contactPhone")}
-                      placeholder="(555) 123-4567"
-                      className="mt-1"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div className="space-y-6">
-              <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">Spaces & Scenes</h2>
-                <p className="text-sm text-neutral-500">Add your venue's spaces and their possible setups</p>
+                <h2 className="text-xl font-medium text-neutral-900">Your Spaces</h2>
+                <p className="text-sm text-neutral-500">Add all the spaces available at your venue</p>
               </div>
 
               <div className="space-y-4">
                 {spaceFields.map((field, index) => (
-                  <SpaceCard
+                  <SpaceCardStep2
                     key={field.id}
                     index={index}
-                    control={control}
                     register={register}
                     remove={() => removeSpace(index)}
                     errors={errors}
                     setValue={setValue}
+                    watch={watch}
                   />
                 ))}
 
@@ -483,10 +537,33 @@ export default function Onboarding() {
                   type="button"
                   variant="outline"
                   className="w-full"
-                  onClick={() => appendSpace({ name: "", description: "", maxCapacity: undefined, imageUrl: "", scenes: [{ name: "", description: "", floorplanUrls: [] }] })}
+                  onClick={() => appendSpace({ name: "", description: "", maxCapacity: undefined, imageUrl: "", scenes: [] })}
                 >
                   <Plus className="w-4 h-4 mr-2" /> Add Another Space
                 </Button>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-6">
+              <div className="space-y-1">
+                <h2 className="text-xl font-medium text-neutral-900">Scenes for Each Space</h2>
+                <p className="text-sm text-neutral-500">Now add the different setups (scenes) for each of your spaces</p>
+              </div>
+
+              <div className="space-y-6">
+                {spaces.map((space, index) => (
+                  <SpaceScenesCard
+                    key={index}
+                    spaceIndex={index}
+                    spaceName={space.name}
+                    spaceImage={space.imageUrl}
+                    control={control}
+                    register={register}
+                    errors={errors}
+                  />
+                ))}
               </div>
             </div>
           )}

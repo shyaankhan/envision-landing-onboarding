@@ -201,7 +201,7 @@ function CoverPhotoUpload({
           </div>
         </label>
       )}
-      <p className="text-xs text-neutral-500">Portrait format preferred</p>
+      <p className="text-xs text-neutral-500">Portrait, JPG/PNG/WebP</p>
     </div>
   );
 }
@@ -694,7 +694,7 @@ function SceneCard({
             Floorplans (Optional)
           </Label>
           <p className="text-xs text-neutral-500 mt-0.5">
-            Upload images or PDFs of floorplans for this scene
+            JPG, PNG, WebP, or PDF
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             {floorplans.map((url, i) => (

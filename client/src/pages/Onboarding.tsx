@@ -849,6 +849,7 @@ export default function Onboarding() {
   const { toast } = useToast();
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [newSpaceIndices, setNewSpaceIndices] = useState<Set<number>>(
     new Set([0]),
   );
@@ -950,6 +951,9 @@ export default function Onboarding() {
   };
 
   const onSubmit = (data: FormData) => {
+    if (!submitAttempted) {
+      return;
+    }
     const hasAllScenes = data.spaces.every(
       (space) => space.scenes && space.scenes.length > 0,
     );
@@ -1260,7 +1264,11 @@ export default function Onboarding() {
                 Continue <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             ) : (
-              <Button type="submit" disabled={submitMutation.isPending}>
+              <Button 
+                type="submit" 
+                disabled={submitMutation.isPending}
+                onClick={() => setSubmitAttempted(true)}
+              >
                 {submitMutation.isPending
                   ? "Submitting..."
                   : "Complete Onboarding"}

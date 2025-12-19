@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { Plus, Trash2, Upload, X, Check, ChevronRight, MapPin, Building2, Image, Pencil, Users, Eye } from "lucide-react";
+import { Plus, Trash2, Upload, X, Check, ChevronRight, MapPin, Building2, Image, Pencil, Users, Eye, FileImage } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -333,51 +333,51 @@ function SpaceCardStep2({
   if (!isEditing) {
     return (
       <Card className="overflow-hidden bg-white border border-neutral-200">
-        <div className="relative">
+        <div className="flex">
           {imageUrl ? (
-            <div className="aspect-video w-full">
+            <div className="w-24 h-24 flex-shrink-0">
               <img src={imageUrl} alt={spaceName} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
             </div>
           ) : (
-            <div className="aspect-video w-full bg-neutral-100 flex items-center justify-center">
-              <Image className="w-12 h-12 text-neutral-300" />
+            <div className="w-24 h-24 flex-shrink-0 bg-neutral-100 flex items-center justify-center">
+              <Image className="w-8 h-8 text-neutral-300" />
             </div>
           )}
           
-          <div className="absolute bottom-0 left-0 right-0 p-4">
-            <h3 className="text-xl font-semibold text-white">{spaceName || `Space ${index + 1}`}</h3>
-            {maxCapacity && (
-              <div className="flex items-center gap-1 mt-1 text-white/80 text-sm">
-                <Users className="w-4 h-4" />
-                <span>Up to {maxCapacity} guests</span>
+          <div className="flex-1 p-3 flex items-center justify-between">
+            <div className="min-w-0">
+              <h3 className="font-medium text-neutral-900 truncate">{spaceName || `Space ${index + 1}`}</h3>
+              <div className="flex items-center gap-3 mt-1 text-sm text-neutral-500">
+                {maxCapacity && (
+                  <span className="flex items-center gap-1">
+                    <Users className="w-3.5 h-3.5" />
+                    {maxCapacity} guests
+                  </span>
+                )}
+                {spaceDescription && (
+                  <span className="truncate max-w-[200px]">{spaceDescription}</span>
+                )}
               </div>
-            )}
-          </div>
-
-          <div className="absolute top-3 right-3 flex gap-2">
-            <button
-              type="button"
-              onClick={() => setIsEditing(true)}
-              className="p-2 bg-white/90 backdrop-blur-sm rounded-lg shadow-sm hover:bg-white transition-colors"
-            >
-              <Pencil className="w-4 h-4 text-neutral-600" />
-            </button>
-            <button
-              type="button"
-              onClick={remove}
-              className="p-2 bg-white/90 backdrop-blur-sm rounded-lg shadow-sm hover:bg-white transition-colors"
-            >
-              <Trash2 className="w-4 h-4 text-neutral-600" />
-            </button>
+            </div>
+            
+            <div className="flex gap-1 ml-2">
+              <button
+                type="button"
+                onClick={() => setIsEditing(true)}
+                className="p-1.5 hover:bg-neutral-100 rounded transition-colors"
+              >
+                <Pencil className="w-4 h-4 text-neutral-400" />
+              </button>
+              <button
+                type="button"
+                onClick={remove}
+                className="p-1.5 hover:bg-neutral-100 rounded transition-colors"
+              >
+                <Trash2 className="w-4 h-4 text-neutral-400" />
+              </button>
+            </div>
           </div>
         </div>
-        
-        {spaceDescription && (
-          <div className="p-4 border-t border-neutral-100">
-            <p className="text-sm text-neutral-600 line-clamp-2">{spaceDescription}</p>
-          </div>
-        )}
       </Card>
     );
   }
@@ -457,13 +457,166 @@ function SpaceCardStep2({
   );
 }
 
+function SceneCard({
+  spaceIndex,
+  sceneIndex,
+  register,
+  errors,
+  remove,
+  watch,
+  isNew = false
+}: {
+  spaceIndex: number;
+  sceneIndex: number;
+  register: any;
+  errors: any;
+  remove: () => void;
+  watch: any;
+  isNew?: boolean;
+}) {
+  const [isEditing, setIsEditing] = useState(isNew);
+  const [floorplans, setFloorplans] = useState<string[]>([]);
+  
+  const sceneName = watch(`spaces.${spaceIndex}.scenes.${sceneIndex}.name`);
+  const sceneDescription = watch(`spaces.${spaceIndex}.scenes.${sceneIndex}.description`);
+  
+  const canFinish = sceneName && sceneName.trim().length > 0;
+
+  const handleFloorplanUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files?.length) return;
+    try {
+      const formData = new FormData();
+      formData.append("file", files[0]);
+      const res = await fetch("/api/upload", { method: "POST", body: formData });
+      const data = await res.json();
+      setFloorplans(prev => [...prev, data.url]);
+    } catch (error) {
+      console.error("Upload failed:", error);
+    }
+  };
+
+  if (!isEditing) {
+    return (
+      <div className="flex items-center gap-3 p-3 bg-white border border-neutral-200 rounded-lg">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="font-medium text-neutral-900 truncate">{sceneName}</span>
+            {floorplans.length > 0 && (
+              <div className="flex items-center gap-1 text-neutral-400">
+                <FileImage className="w-3.5 h-3.5" />
+                <span className="text-xs">{floorplans.length}</span>
+              </div>
+            )}
+          </div>
+          {sceneDescription && (
+            <p className="text-sm text-neutral-500 truncate mt-0.5">{sceneDescription}</p>
+          )}
+        </div>
+        <div className="flex gap-1">
+          <button
+            type="button"
+            onClick={() => setIsEditing(true)}
+            className="p-1.5 hover:bg-neutral-100 rounded transition-colors"
+          >
+            <Pencil className="w-4 h-4 text-neutral-400" />
+          </button>
+          <button
+            type="button"
+            onClick={remove}
+            className="p-1.5 hover:bg-neutral-100 rounded transition-colors"
+          >
+            <Trash2 className="w-4 h-4 text-neutral-400" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-4 bg-neutral-50 border-2 border-neutral-200 rounded-lg space-y-4">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium text-neutral-700">
+          {sceneName || `New Scene`}
+        </span>
+        <button type="button" onClick={remove} className="p-1 hover:bg-neutral-100 rounded">
+          <Trash2 className="w-4 h-4 text-neutral-400" />
+        </button>
+      </div>
+      
+      <div className="space-y-3">
+        <div>
+          <Label className="text-sm text-neutral-600">Scene Name</Label>
+          <Input 
+            {...register(`spaces.${spaceIndex}.scenes.${sceneIndex}.name`)}
+            placeholder="e.g., Wedding Ceremony, Cocktail Hour"
+            className="mt-1"
+          />
+          {errors?.spaces?.[spaceIndex]?.scenes?.[sceneIndex]?.name && (
+            <p className="text-xs text-red-500 mt-1">{errors.spaces[spaceIndex].scenes[sceneIndex].name.message}</p>
+          )}
+        </div>
+        
+        <div>
+          <Label className="text-sm text-neutral-600">Scene Description</Label>
+          <Textarea 
+            {...register(`spaces.${spaceIndex}.scenes.${sceneIndex}.description`)}
+            placeholder="Describe how this scene setup should look..."
+            className="mt-1 min-h-[60px]"
+          />
+        </div>
+        
+        <div>
+          <Label className="text-sm text-neutral-600">Floorplans (Optional)</Label>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            {floorplans.map((url, i) => (
+              <div key={i} className="relative w-10 h-10">
+                <img src={url} alt={`Floorplan ${i + 1}`} className="w-full h-full object-cover rounded border border-neutral-200" />
+                <button
+                  type="button"
+                  onClick={() => setFloorplans(prev => prev.filter((_, idx) => idx !== i))}
+                  className="absolute -top-1 -right-1 p-0.5 bg-white rounded-full shadow-sm border border-neutral-200"
+                >
+                  <X className="w-2.5 h-2.5 text-neutral-500" />
+                </button>
+              </div>
+            ))}
+            <label className="w-10 h-10 border border-dashed border-neutral-300 rounded flex items-center justify-center cursor-pointer hover:border-neutral-400 transition-colors">
+              <input
+                type="file"
+                className="hidden"
+                onChange={handleFloorplanUpload}
+                accept="image/*,application/pdf"
+              />
+              <Plus className="w-4 h-4 text-neutral-400" />
+            </label>
+          </div>
+        </div>
+      </div>
+      
+      <div className="flex justify-end pt-2">
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => setIsEditing(false)}
+          disabled={!canFinish}
+        >
+          <Check className="w-3.5 h-3.5 mr-1.5" />
+          Finish
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function SpaceScenesCard({ 
   spaceIndex,
   spaceName,
   spaceImage,
   control,
   register,
-  errors
+  errors,
+  watch
 }: { 
   spaceIndex: number;
   spaceName: string;
@@ -471,112 +624,72 @@ function SpaceScenesCard({
   control: any;
   register: any;
   errors: any;
+  watch: any;
 }) {
   const { fields: sceneFields, append: appendScene, remove: removeScene } = useFieldArray({
     control,
     name: `spaces.${spaceIndex}.scenes`
   });
 
-  const [floorplansByScene, setFloorplansByScene] = useState<Record<number, string[]>>({});
+  const [newSceneIndices, setNewSceneIndices] = useState<Set<number>>(new Set());
 
   return (
-    <Card className="p-6 space-y-5 bg-neutral-50/50">
-      <div className="flex items-start gap-4">
+    <Card className="p-4 space-y-4 bg-white border border-neutral-200">
+      <div className="flex items-center gap-3">
         {spaceImage ? (
-          <div className="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-neutral-200">
+          <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-neutral-200">
             <img src={spaceImage} alt={spaceName} className="w-full h-full object-cover" />
           </div>
         ) : (
-          <div className="w-20 h-20 rounded-lg bg-neutral-200 flex items-center justify-center flex-shrink-0">
-            <Image className="w-8 h-8 text-neutral-400" />
+          <div className="w-12 h-12 rounded-lg bg-neutral-100 flex items-center justify-center flex-shrink-0">
+            <Image className="w-5 h-5 text-neutral-400" />
           </div>
         )}
-        <div className="flex-1">
-          <h3 className="font-medium text-neutral-900 text-lg">{spaceName || `Space ${spaceIndex + 1}`}</h3>
-          <p className="text-sm text-neutral-500 mt-1">Add scenes for this space</p>
+        <div>
+          <h3 className="font-medium text-neutral-900">{spaceName || `Space ${spaceIndex + 1}`}</h3>
+          <p className="text-xs text-neutral-500">Add scene setups for this space</p>
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {sceneFields.length === 0 && (
-          <p className="text-sm text-neutral-500 py-6 text-center border border-dashed border-neutral-200 rounded-lg">
-            No scenes added yet. Add at least one scene for this space.
+          <p className="text-sm text-neutral-500 py-4 text-center border border-dashed border-neutral-200 rounded-lg">
+            No scenes yet
           </p>
         )}
         
         {sceneFields.map((field, sceneIndex) => (
-          <div key={field.id} className="p-4 border border-neutral-200 rounded-lg bg-white space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-neutral-700">Scene {sceneIndex + 1}</span>
-              <button type="button" onClick={() => removeScene(sceneIndex)} className="p-1 hover:bg-neutral-100 rounded">
-                <Trash2 className="w-4 h-4 text-neutral-400" />
-              </button>
-            </div>
-            
-            <div className="space-y-3">
-              <div>
-                <Label className="text-sm text-neutral-600">Scene Name</Label>
-                <Input 
-                  {...register(`spaces.${spaceIndex}.scenes.${sceneIndex}.name`)}
-                  placeholder="e.g., Wedding Ceremony, Cocktail Hour"
-                  className="mt-1"
-                />
-                {errors?.spaces?.[spaceIndex]?.scenes?.[sceneIndex]?.name && (
-                  <p className="text-xs text-red-500 mt-1">{errors.spaces[spaceIndex].scenes[sceneIndex].name.message}</p>
-                )}
-              </div>
-              
-              <div>
-                <Label className="text-sm text-neutral-600">Scene Description</Label>
-                <Textarea 
-                  {...register(`spaces.${spaceIndex}.scenes.${sceneIndex}.description`)}
-                  placeholder="Describe how this scene setup should look..."
-                  className="mt-1 min-h-[80px]"
-                />
-              </div>
-              
-              <div>
-                <Label className="text-sm text-neutral-600">Floorplans (Optional)</Label>
-                <FileUpload
-                  multiple
-                  accept="image/*,application/pdf"
-                  onUpload={(urls) => {
-                    setFloorplansByScene(prev => ({
-                      ...prev,
-                      [sceneIndex]: [...(prev[sceneIndex] || []), ...urls]
-                    }));
-                  }}
-                  hint="Upload floorplan images or PDFs"
-                />
-                {floorplansByScene[sceneIndex]?.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {floorplansByScene[sceneIndex].map((url, i) => (
-                      <div key={i} className="relative">
-                        <img src={url} alt={`Floorplan ${i + 1}`} className="w-16 h-16 object-cover rounded" />
-                        <button
-                          type="button"
-                          onClick={() => setFloorplansByScene(prev => ({
-                            ...prev,
-                            [sceneIndex]: prev[sceneIndex].filter((_, idx) => idx !== i)
-                          }))}
-                          className="absolute -top-1 -right-1 p-0.5 bg-white rounded-full shadow-sm"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+          <SceneCard
+            key={field.id}
+            spaceIndex={spaceIndex}
+            sceneIndex={sceneIndex}
+            register={register}
+            errors={errors}
+            remove={() => {
+              removeScene(sceneIndex);
+              setNewSceneIndices(prev => {
+                const next = new Set<number>();
+                prev.forEach(i => {
+                  if (i < sceneIndex) next.add(i);
+                  else if (i > sceneIndex) next.add(i - 1);
+                });
+                return next;
+              });
+            }}
+            watch={watch}
+            isNew={newSceneIndices.has(sceneIndex)}
+          />
         ))}
 
         <Button
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => appendScene({ name: "", description: "", floorplanUrls: [] })}
+          onClick={() => {
+            const newIndex = sceneFields.length;
+            appendScene({ name: "", description: "", floorplanUrls: [] });
+            setNewSceneIndices(prev => new Set(prev).add(newIndex));
+          }}
           className="w-full"
         >
           <Plus className="w-4 h-4 mr-2" /> Add Scene
@@ -677,9 +790,7 @@ export default function Onboarding() {
           <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center">
             <Check className="w-8 h-8 text-green-600" />
           </div>
-          <h1 className="text-2xl font-semibold text-neutral-900">
-            {venueName ? `${venueName} is ready` : "You're all set!"}
-          </h1>
+          <h1 className="text-2xl font-semibold text-neutral-900">You're all set!</h1>
           <p className="text-neutral-600 max-w-md">
             Your venue is now configured. Couples will be able to visualize their dream wedding at your beautiful spaces.
           </p>
@@ -706,10 +817,10 @@ export default function Onboarding() {
             <span>Venue Onboarding</span>
           </div>
           <h1 className="text-3xl font-semibold text-neutral-900 tracking-tight">
-            {venueName ? `Configure ${venueName}` : "Set up your venue"}
+            Set up your venue
           </h1>
           <p className="text-neutral-600 mt-2">
-            {venueLocation ? `${venueLocation} — ` : ""}We'll personalize your AI design experience based on your venue's unique spaces and branding.
+            We'll personalize your AI design experience based on your venue's unique spaces and branding.
           </p>
         </div>
 
@@ -819,9 +930,7 @@ export default function Onboarding() {
           {step === 2 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">
-                  {venueName ? `Spaces at ${venueName}` : "Your Spaces"}
-                </h2>
+                <h2 className="text-xl font-medium text-neutral-900">Your Spaces</h2>
                 <p className="text-sm text-neutral-500">Add each event space where couples can host their celebration</p>
               </div>
 
@@ -868,9 +977,7 @@ export default function Onboarding() {
           {step === 3 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">
-                  {venueName ? `Design Options for ${venueName}` : "Scenes for Each Space"}
-                </h2>
+                <h2 className="text-xl font-medium text-neutral-900">Scenes for Each Space</h2>
                 <p className="text-sm text-neutral-500">Define the different setup styles available in each space</p>
               </div>
 
@@ -884,6 +991,7 @@ export default function Onboarding() {
                     control={control}
                     register={register}
                     errors={errors}
+                    watch={watch}
                   />
                 ))}
               </div>

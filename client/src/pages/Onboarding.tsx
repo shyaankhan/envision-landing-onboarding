@@ -2,14 +2,31 @@ import { useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { Plus, Trash2, Upload, X, Check, ChevronRight, MapPin, Building2, Image, Pencil, Users, Eye, FileImage } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  Upload,
+  X,
+  Check,
+  ChevronRight,
+  MapPin,
+  Building2,
+  Image,
+  Pencil,
+  Users,
+  Eye,
+  FileImage,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { venueOnboardingSchema, type VenueOnboardingData } from "@shared/schema";
+import {
+  venueOnboardingSchema,
+  type VenueOnboardingData,
+} from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { z } from "zod";
 
@@ -19,25 +36,34 @@ const formSchema = z.object({
   logoUrl: z.string().optional(),
   coverPhotoUrl: z.string().optional(),
   brandColor: z.string().optional().default("#1a1a1a"),
-  spaces: z.array(z.object({
-    name: z.string().min(1, "Space name is required"),
-    description: z.string().optional(),
-    maxCapacity: z.number().min(1).optional(),
-    imageUrl: z.string().optional(),
-    scenes: z.array(z.object({
-      name: z.string().min(1, "Scene name is required"),
-      description: z.string().optional(),
-      floorplanUrls: z.array(z.string()).optional(),
-    })).optional().default([]),
-  })).min(1, "At least one space is required"),
+  spaces: z
+    .array(
+      z.object({
+        name: z.string().min(1, "Space name is required"),
+        description: z.string().optional(),
+        maxCapacity: z.number().min(1).optional(),
+        imageUrl: z.string().optional(),
+        scenes: z
+          .array(
+            z.object({
+              name: z.string().min(1, "Scene name is required"),
+              description: z.string().optional(),
+              floorplanUrls: z.array(z.string()).optional(),
+            }),
+          )
+          .optional()
+          .default([]),
+      }),
+    )
+    .min(1, "At least one space is required"),
 });
 
 type FormData = z.infer<typeof formSchema>;
 
-function LogoUpload({ 
-  onUpload, 
-  currentUrl 
-}: { 
+function LogoUpload({
+  onUpload,
+  currentUrl,
+}: {
   onUpload: (url: string) => void;
   currentUrl?: string;
 }) {
@@ -51,7 +77,10 @@ function LogoUpload({
     try {
       const formData = new FormData();
       formData.append("file", files[0]);
-      const res = await fetch("/api/upload", { method: "POST", body: formData });
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
       const data = await res.json();
       setPreview(data.url);
       onUpload(data.url);
@@ -66,10 +95,18 @@ function LogoUpload({
     <div className="space-y-2">
       {preview ? (
         <div className="relative w-24 h-24 rounded-lg overflow-hidden bg-neutral-100 border border-neutral-200">
-          <img src={preview} alt="Logo" className="w-full h-full object-contain p-2" />
+          <img
+            src={preview}
+            alt="Logo"
+            className="w-full h-full object-contain p-2"
+          />
           <button
             type="button"
-            onClick={(e) => { e.preventDefault(); setPreview(null); onUpload(""); }}
+            onClick={(e) => {
+              e.preventDefault();
+              setPreview(null);
+              onUpload("");
+            }}
             className="absolute top-1 right-1 p-1 bg-white/90 backdrop-blur-sm rounded-full shadow-sm hover:bg-white transition-colors"
           >
             <X className="w-3 h-3 text-neutral-600" />
@@ -95,10 +132,10 @@ function LogoUpload({
   );
 }
 
-function CoverPhotoUpload({ 
-  onUpload, 
-  currentUrl 
-}: { 
+function CoverPhotoUpload({
+  onUpload,
+  currentUrl,
+}: {
   onUpload: (url: string) => void;
   currentUrl?: string;
 }) {
@@ -112,7 +149,10 @@ function CoverPhotoUpload({
     try {
       const formData = new FormData();
       formData.append("file", files[0]);
-      const res = await fetch("/api/upload", { method: "POST", body: formData });
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
       const data = await res.json();
       setPreview(data.url);
       onUpload(data.url);
@@ -127,10 +167,18 @@ function CoverPhotoUpload({
     <div className="space-y-2">
       {preview ? (
         <div className="relative w-32 h-48 rounded-lg overflow-hidden bg-neutral-100 border border-neutral-200">
-          <img src={preview} alt="Cover" className="w-full h-full object-cover" />
+          <img
+            src={preview}
+            alt="Cover"
+            className="w-full h-full object-cover"
+          />
           <button
             type="button"
-            onClick={(e) => { e.preventDefault(); setPreview(null); onUpload(""); }}
+            onClick={(e) => {
+              e.preventDefault();
+              setPreview(null);
+              onUpload("");
+            }}
             className="absolute top-2 right-2 p-1 bg-white/90 backdrop-blur-sm rounded-full shadow-sm hover:bg-white transition-colors"
           >
             <X className="w-3 h-3 text-neutral-600" />
@@ -147,7 +195,9 @@ function CoverPhotoUpload({
           />
           <div className="flex flex-col items-center gap-1 text-neutral-400">
             <Image className="w-6 h-6" />
-            <span className="text-xs text-center px-2">{uploading ? "..." : "Cover Photo"}</span>
+            <span className="text-xs text-center px-2">
+              {uploading ? "..." : "Cover Photo"}
+            </span>
           </div>
         </label>
       )}
@@ -156,13 +206,13 @@ function CoverPhotoUpload({
   );
 }
 
-function LandingPagePreview({ 
-  venueName, 
-  logoUrl, 
-  coverPhotoUrl, 
+function LandingPagePreview({
+  venueName,
+  logoUrl,
+  coverPhotoUrl,
   brandColor,
-  onClose 
-}: { 
+  onClose,
+}: {
   venueName: string;
   logoUrl?: string;
   coverPhotoUrl?: string;
@@ -170,15 +220,31 @@ function LandingPagePreview({
   onClose: () => void;
 }) {
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-xl overflow-hidden shadow-2xl w-full max-w-5xl h-[600px] flex" onClick={e => e.stopPropagation()}>
-        <div className="flex-1 flex flex-col items-center justify-center p-12 bg-[#f8f7f5]" style={{ width: '66.67%' }}>
+    <div
+      className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-xl overflow-hidden shadow-2xl w-full max-w-5xl h-[600px] flex"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div
+          className="flex-1 flex flex-col items-center justify-center p-12 bg-[#f8f7f5]"
+          style={{ width: "66.67%" }}
+        >
           {logoUrl && (
-            <img src={logoUrl} alt="Logo" className="w-16 h-16 object-contain mb-6" />
+            <img
+              src={logoUrl}
+              alt="Logo"
+              className="w-16 h-16 object-contain mb-6"
+            />
           )}
-          <h1 
+          <h1
             className="text-3xl text-center text-neutral-800 max-w-lg"
-            style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 600 }}
+            style={{
+              fontFamily: "'Cormorant Garamond', serif",
+              fontWeight: 600,
+            }}
           >
             Bring your dream wedding to life at{" "}
             <span className="underline decoration-1 underline-offset-4">
@@ -195,7 +261,11 @@ function LandingPagePreview({
         </div>
         <div className="w-1/3 bg-neutral-200 relative">
           {coverPhotoUrl ? (
-            <img src={coverPhotoUrl} alt="Cover" className="w-full h-full object-cover" />
+            <img
+              src={coverPhotoUrl}
+              alt="Cover"
+              className="w-full h-full object-cover"
+            />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-neutral-400">
               <Image className="w-16 h-16" />
@@ -214,13 +284,13 @@ function LandingPagePreview({
   );
 }
 
-function FileUpload({ 
-  onUpload, 
+function FileUpload({
+  onUpload,
   multiple = false,
   accept = "image/*",
   hint,
-  currentUrl
-}: { 
+  currentUrl,
+}: {
   onUpload: (urls: string[]) => void;
   multiple?: boolean;
   accept?: string;
@@ -238,14 +308,20 @@ function FileUpload({
     try {
       if (multiple) {
         const formData = new FormData();
-        Array.from(files).forEach(file => formData.append("files", file));
-        const res = await fetch("/api/upload-multiple", { method: "POST", body: formData });
+        Array.from(files).forEach((file) => formData.append("files", file));
+        const res = await fetch("/api/upload-multiple", {
+          method: "POST",
+          body: formData,
+        });
         const data = await res.json();
         onUpload(data.files.map((f: { url: string }) => f.url));
       } else {
         const formData = new FormData();
         formData.append("file", files[0]);
-        const res = await fetch("/api/upload", { method: "POST", body: formData });
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
         const data = await res.json();
         setPreview(data.url);
         onUpload([data.url]);
@@ -261,10 +337,18 @@ function FileUpload({
     <div className="space-y-2">
       {preview && !multiple ? (
         <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-neutral-100">
-          <img src={preview} alt="Preview" className="w-full h-full object-cover" />
+          <img
+            src={preview}
+            alt="Preview"
+            className="w-full h-full object-cover"
+          />
           <button
             type="button"
-            onClick={(e) => { e.preventDefault(); setPreview(null); onUpload([]); }}
+            onClick={(e) => {
+              e.preventDefault();
+              setPreview(null);
+              onUpload([]);
+            }}
             className="absolute top-3 right-3 p-1.5 bg-white/90 backdrop-blur-sm rounded-full shadow-sm hover:bg-white transition-colors"
           >
             <X className="w-4 h-4 text-neutral-600" />
@@ -295,7 +379,9 @@ function FileUpload({
             <div className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center">
               <Upload className="w-6 h-6" />
             </div>
-            <span className="text-sm font-medium">{uploading ? "Uploading..." : "Click to upload image"}</span>
+            <span className="text-sm font-medium">
+              {uploading ? "Uploading..." : "Click to upload image"}
+            </span>
             <span className="text-xs text-neutral-400">JPG, PNG or WebP</span>
           </div>
         </label>
@@ -305,15 +391,15 @@ function FileUpload({
   );
 }
 
-function SpaceCardStep2({ 
-  index, 
-  register, 
+function SpaceCardStep2({
+  index,
+  register,
   remove,
   errors,
   setValue,
   watch,
-  isNew = false
-}: { 
+  isNew = false,
+}: {
   index: number;
   register: any;
   remove: () => void;
@@ -336,17 +422,23 @@ function SpaceCardStep2({
         <div className="flex">
           {imageUrl ? (
             <div className="w-24 h-24 flex-shrink-0">
-              <img src={imageUrl} alt={spaceName} className="w-full h-full object-cover" />
+              <img
+                src={imageUrl}
+                alt={spaceName}
+                className="w-full h-full object-cover"
+              />
             </div>
           ) : (
             <div className="w-24 h-24 flex-shrink-0 bg-neutral-100 flex items-center justify-center">
               <Image className="w-8 h-8 text-neutral-300" />
             </div>
           )}
-          
+
           <div className="flex-1 p-3 flex items-center justify-between">
             <div className="min-w-0">
-              <h3 className="font-medium text-neutral-900 truncate">{spaceName || `Space ${index + 1}`}</h3>
+              <h3 className="font-medium text-neutral-900 truncate">
+                {spaceName || `Space ${index + 1}`}
+              </h3>
               <div className="flex items-center gap-3 mt-1 text-sm text-neutral-500">
                 {maxCapacity && (
                   <span className="flex items-center gap-1">
@@ -354,12 +446,16 @@ function SpaceCardStep2({
                     {maxCapacity} guests
                   </span>
                 )}
+              </div>
+              <div className="flex items-center gap-3 mt-1 text-sm text-neutral-500 w-auto">
                 {spaceDescription && (
-                  <span className="truncate max-w-[200px]">{spaceDescription}</span>
+                  <span className="truncate max-w-[200px] text-justify">
+                    {spaceDescription}
+                  </span>
                 )}
               </div>
             </div>
-            
+
             <div className="flex gap-1 ml-2">
               <button
                 type="button"
@@ -393,16 +489,24 @@ function SpaceCardStep2({
             {spaceName || `New Space`}
           </span>
         </div>
-        <button type="button" onClick={remove} className="p-2 hover:bg-neutral-100 rounded-lg transition-colors">
+        <button
+          type="button"
+          onClick={remove}
+          className="p-2 hover:bg-neutral-100 rounded-lg transition-colors"
+        >
           <Trash2 className="w-4 h-4 text-neutral-400" />
         </button>
       </div>
 
       <div className="grid gap-4">
         <div>
-          <Label className="text-sm text-neutral-600">Space Image (Canvas)</Label>
+          <Label className="text-sm text-neutral-600">
+            Space Image (Canvas)
+          </Label>
           <FileUpload
-            onUpload={(urls) => setValue(`spaces.${index}.imageUrl`, urls[0] || "")}
+            onUpload={(urls) =>
+              setValue(`spaces.${index}.imageUrl`, urls[0] || "")
+            }
             currentUrl={imageUrl}
             hint="Upload a high-quality photo of the empty space. This image becomes your canvas — the angle and everything visible will appear in the final output."
           />
@@ -411,21 +515,25 @@ function SpaceCardStep2({
         <div className="grid md:grid-cols-2 gap-4">
           <div>
             <Label className="text-sm text-neutral-600">Space Name</Label>
-            <Input 
+            <Input
               {...register(`spaces.${index}.name`)}
               placeholder="e.g., Grand Ballroom, Garden Terrace"
               className="mt-1"
             />
             {errors?.spaces?.[index]?.name && (
-              <p className="text-xs text-red-500 mt-1">{errors.spaces[index].name.message}</p>
+              <p className="text-xs text-red-500 mt-1">
+                {errors.spaces[index].name.message}
+              </p>
             )}
           </div>
-          
+
           <div>
             <Label className="text-sm text-neutral-600">Maximum Capacity</Label>
-            <Input 
+            <Input
               type="number"
-              {...register(`spaces.${index}.maxCapacity`, { valueAsNumber: true })}
+              {...register(`spaces.${index}.maxCapacity`, {
+                valueAsNumber: true,
+              })}
               placeholder="e.g., 200"
               className="mt-1"
             />
@@ -434,7 +542,7 @@ function SpaceCardStep2({
 
         <div>
           <Label className="text-sm text-neutral-600">Space Description</Label>
-          <Textarea 
+          <Textarea
             {...register(`spaces.${index}.description`)}
             placeholder="Describe dimensions, unique elements, features..."
             className="mt-1 min-h-[80px]"
@@ -464,7 +572,7 @@ function SceneCard({
   errors,
   remove,
   watch,
-  isNew = false
+  isNew = false,
 }: {
   spaceIndex: number;
   sceneIndex: number;
@@ -476,21 +584,28 @@ function SceneCard({
 }) {
   const [isEditing, setIsEditing] = useState(isNew);
   const [floorplans, setFloorplans] = useState<string[]>([]);
-  
+
   const sceneName = watch(`spaces.${spaceIndex}.scenes.${sceneIndex}.name`);
-  const sceneDescription = watch(`spaces.${spaceIndex}.scenes.${sceneIndex}.description`);
-  
+  const sceneDescription = watch(
+    `spaces.${spaceIndex}.scenes.${sceneIndex}.description`,
+  );
+
   const canFinish = sceneName && sceneName.trim().length > 0;
 
-  const handleFloorplanUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFloorplanUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const files = e.target.files;
     if (!files?.length) return;
     try {
       const formData = new FormData();
       formData.append("file", files[0]);
-      const res = await fetch("/api/upload", { method: "POST", body: formData });
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
       const data = await res.json();
-      setFloorplans(prev => [...prev, data.url]);
+      setFloorplans((prev) => [...prev, data.url]);
     } catch (error) {
       console.error("Upload failed:", error);
     }
@@ -501,7 +616,9 @@ function SceneCard({
       <div className="flex items-center gap-3 p-3 bg-white border border-neutral-200 rounded-lg">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-medium text-neutral-900 truncate">{sceneName}</span>
+            <span className="font-medium text-neutral-900 truncate">
+              {sceneName}
+            </span>
             {floorplans.length > 0 && (
               <div className="flex items-center gap-1 text-neutral-400">
                 <FileImage className="w-3.5 h-3.5" />
@@ -510,7 +627,9 @@ function SceneCard({
             )}
           </div>
           {sceneDescription && (
-            <p className="text-sm text-neutral-500 truncate mt-0.5">{sceneDescription}</p>
+            <p className="text-sm text-neutral-500 truncate mt-0.5">
+              {sceneDescription}
+            </p>
           )}
         </div>
         <div className="flex gap-1">
@@ -539,42 +658,58 @@ function SceneCard({
         <span className="text-sm font-medium text-neutral-700">
           {sceneName || `New Scene`}
         </span>
-        <button type="button" onClick={remove} className="p-1 hover:bg-neutral-100 rounded">
+        <button
+          type="button"
+          onClick={remove}
+          className="p-1 hover:bg-neutral-100 rounded"
+        >
           <Trash2 className="w-4 h-4 text-neutral-400" />
         </button>
       </div>
-      
+
       <div className="space-y-3">
         <div>
           <Label className="text-sm text-neutral-600">Scene Name</Label>
-          <Input 
+          <Input
             {...register(`spaces.${spaceIndex}.scenes.${sceneIndex}.name`)}
             placeholder="e.g., Wedding Ceremony, Cocktail Hour"
             className="mt-1"
           />
           {errors?.spaces?.[spaceIndex]?.scenes?.[sceneIndex]?.name && (
-            <p className="text-xs text-red-500 mt-1">{errors.spaces[spaceIndex].scenes[sceneIndex].name.message}</p>
+            <p className="text-xs text-red-500 mt-1">
+              {errors.spaces[spaceIndex].scenes[sceneIndex].name.message}
+            </p>
           )}
         </div>
-        
+
         <div>
           <Label className="text-sm text-neutral-600">Scene Description</Label>
-          <Textarea 
-            {...register(`spaces.${spaceIndex}.scenes.${sceneIndex}.description`)}
+          <Textarea
+            {...register(
+              `spaces.${spaceIndex}.scenes.${sceneIndex}.description`,
+            )}
             placeholder="Describe how this scene setup should look..."
             className="mt-1 min-h-[60px]"
           />
         </div>
-        
+
         <div>
-          <Label className="text-sm text-neutral-600">Floorplans (Optional)</Label>
+          <Label className="text-sm text-neutral-600">
+            Floorplans (Optional)
+          </Label>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             {floorplans.map((url, i) => (
               <div key={i} className="relative w-10 h-10">
-                <img src={url} alt={`Floorplan ${i + 1}`} className="w-full h-full object-cover rounded border border-neutral-200" />
+                <img
+                  src={url}
+                  alt={`Floorplan ${i + 1}`}
+                  className="w-full h-full object-cover rounded border border-neutral-200"
+                />
                 <button
                   type="button"
-                  onClick={() => setFloorplans(prev => prev.filter((_, idx) => idx !== i))}
+                  onClick={() =>
+                    setFloorplans((prev) => prev.filter((_, idx) => idx !== i))
+                  }
                   className="absolute -top-1 -right-1 p-0.5 bg-white rounded-full shadow-sm border border-neutral-200"
                 >
                   <X className="w-2.5 h-2.5 text-neutral-500" />
@@ -593,7 +728,7 @@ function SceneCard({
           </div>
         </div>
       </div>
-      
+
       <div className="flex justify-end pt-2">
         <Button
           type="button"
@@ -609,15 +744,15 @@ function SceneCard({
   );
 }
 
-function SpaceScenesCard({ 
+function SpaceScenesCard({
   spaceIndex,
   spaceName,
   spaceImage,
   control,
   register,
   errors,
-  watch
-}: { 
+  watch,
+}: {
   spaceIndex: number;
   spaceName: string;
   spaceImage?: string;
@@ -626,19 +761,29 @@ function SpaceScenesCard({
   errors: any;
   watch: any;
 }) {
-  const { fields: sceneFields, append: appendScene, remove: removeScene } = useFieldArray({
+  const {
+    fields: sceneFields,
+    append: appendScene,
+    remove: removeScene,
+  } = useFieldArray({
     control,
-    name: `spaces.${spaceIndex}.scenes`
+    name: `spaces.${spaceIndex}.scenes`,
   });
 
-  const [newSceneIndices, setNewSceneIndices] = useState<Set<number>>(new Set());
+  const [newSceneIndices, setNewSceneIndices] = useState<Set<number>>(
+    new Set(),
+  );
 
   return (
     <Card className="p-4 space-y-4 bg-white border border-neutral-200">
       <div className="flex items-center gap-3">
         {spaceImage ? (
           <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-neutral-200">
-            <img src={spaceImage} alt={spaceName} className="w-full h-full object-cover" />
+            <img
+              src={spaceImage}
+              alt={spaceName}
+              className="w-full h-full object-cover"
+            />
           </div>
         ) : (
           <div className="w-12 h-12 rounded-lg bg-neutral-100 flex items-center justify-center flex-shrink-0">
@@ -646,8 +791,12 @@ function SpaceScenesCard({
           </div>
         )}
         <div>
-          <h3 className="font-medium text-neutral-900">{spaceName || `Space ${spaceIndex + 1}`}</h3>
-          <p className="text-xs text-neutral-500">Add scene setups for this space</p>
+          <h3 className="font-medium text-neutral-900">
+            {spaceName || `Space ${spaceIndex + 1}`}
+          </h3>
+          <p className="text-xs text-neutral-500">
+            Add scene setups for this space
+          </p>
         </div>
       </div>
 
@@ -657,7 +806,7 @@ function SpaceScenesCard({
             No scenes yet
           </p>
         )}
-        
+
         {sceneFields.map((field, sceneIndex) => (
           <SceneCard
             key={field.id}
@@ -667,9 +816,9 @@ function SpaceScenesCard({
             errors={errors}
             remove={() => {
               removeScene(sceneIndex);
-              setNewSceneIndices(prev => {
+              setNewSceneIndices((prev) => {
                 const next = new Set<number>();
-                prev.forEach(i => {
+                prev.forEach((i) => {
                   if (i < sceneIndex) next.add(i);
                   else if (i > sceneIndex) next.add(i - 1);
                 });
@@ -688,7 +837,7 @@ function SpaceScenesCard({
           onClick={() => {
             const newIndex = sceneFields.length;
             appendScene({ name: "", description: "", floorplanUrls: [] });
-            setNewSceneIndices(prev => new Set(prev).add(newIndex));
+            setNewSceneIndices((prev) => new Set(prev).add(newIndex));
           }}
           className="w-full"
         >
@@ -703,7 +852,9 @@ export default function Onboarding() {
   const { toast } = useToast();
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
-  const [newSpaceIndices, setNewSpaceIndices] = useState<Set<number>>(new Set([0]));
+  const [newSpaceIndices, setNewSpaceIndices] = useState<Set<number>>(
+    new Set([0]),
+  );
   const [showPreview, setShowPreview] = useState(false);
 
   const form = useForm<FormData>({
@@ -714,15 +865,35 @@ export default function Onboarding() {
       logoUrl: "",
       coverPhotoUrl: "",
       brandColor: "#1a1a1a",
-      spaces: [{ name: "", description: "", maxCapacity: undefined, imageUrl: "", scenes: [] }]
-    }
+      spaces: [
+        {
+          name: "",
+          description: "",
+          maxCapacity: undefined,
+          imageUrl: "",
+          scenes: [],
+        },
+      ],
+    },
   });
 
-  const { register, control, handleSubmit, formState: { errors }, trigger, setValue, watch } = form;
-
-  const { fields: spaceFields, append: appendSpace, remove: removeSpace } = useFieldArray({
+  const {
+    register,
     control,
-    name: "spaces"
+    handleSubmit,
+    formState: { errors },
+    trigger,
+    setValue,
+    watch,
+  } = form;
+
+  const {
+    fields: spaceFields,
+    append: appendSpace,
+    remove: removeSpace,
+  } = useFieldArray({
+    control,
+    name: "spaces",
   });
 
   const spaces = watch("spaces");
@@ -740,28 +911,35 @@ export default function Onboarding() {
         logoUrl: data.logoUrl,
         coverPhotoUrl: data.coverPhotoUrl,
         brandColor: data.brandColor,
-        spaces: data.spaces.map(space => ({
+        spaces: data.spaces.map((space) => ({
           name: space.name,
           description: space.description,
           maxCapacity: space.maxCapacity,
           imageUrl: space.imageUrl,
-          scenes: (space.scenes || []).map(scene => ({
+          scenes: (space.scenes || []).map((scene) => ({
             name: scene.name,
             description: scene.description,
             floorplanUrls: scene.floorplanUrls || [],
-          }))
-        }))
+          })),
+        })),
       };
       const res = await apiRequest("POST", "/api/venues/onboard", payload);
       return res.json();
     },
     onSuccess: () => {
       setSubmitted(true);
-      toast({ title: "Success!", description: "Your venue has been onboarded successfully." });
+      toast({
+        title: "Success!",
+        description: "Your venue has been onboarded successfully.",
+      });
     },
     onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
-    }
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
   });
 
   const nextStep = async () => {
@@ -775,9 +953,15 @@ export default function Onboarding() {
   };
 
   const onSubmit = (data: FormData) => {
-    const hasAllScenes = data.spaces.every(space => space.scenes && space.scenes.length > 0);
+    const hasAllScenes = data.spaces.every(
+      (space) => space.scenes && space.scenes.length > 0,
+    );
     if (!hasAllScenes) {
-      toast({ title: "Missing Scenes", description: "Please add at least one scene for each space.", variant: "destructive" });
+      toast({
+        title: "Missing Scenes",
+        description: "Please add at least one scene for each space.",
+        variant: "destructive",
+      });
       return;
     }
     submitMutation.mutate(data);
@@ -790,9 +974,12 @@ export default function Onboarding() {
           <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center">
             <Check className="w-8 h-8 text-green-600" />
           </div>
-          <h1 className="text-2xl font-semibold text-neutral-900">You're all set!</h1>
+          <h1 className="text-2xl font-semibold text-neutral-900">
+            You're all set!
+          </h1>
           <p className="text-neutral-600 max-w-md">
-            Your venue is now configured. Couples will be able to visualize their dream wedding at your beautiful spaces.
+            Your venue is now configured. Couples will be able to visualize
+            their dream wedding at your beautiful spaces.
           </p>
         </div>
       </div>
@@ -820,19 +1007,28 @@ export default function Onboarding() {
             Set up your venue
           </h1>
           <p className="text-neutral-600 mt-2">
-            We'll personalize your AI design experience based on your venue's unique spaces and branding.
+            We'll personalize your AI design experience based on your venue's
+            unique spaces and branding.
           </p>
         </div>
 
         <div className="flex items-center gap-2 mb-8">
           {[1, 2, 3].map((s) => (
             <div key={s} className="flex items-center">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
-                step >= s ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-400"
-              }`}>
+              <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
+                  step >= s
+                    ? "bg-neutral-900 text-white"
+                    : "bg-neutral-100 text-neutral-400"
+                }`}
+              >
                 {step > s ? <Check className="w-4 h-4" /> : s}
               </div>
-              {s < 3 && <div className={`w-12 h-0.5 ${step > s ? "bg-neutral-900" : "bg-neutral-200"}`} />}
+              {s < 3 && (
+                <div
+                  className={`w-12 h-0.5 ${step > s ? "bg-neutral-900" : "bg-neutral-200"}`}
+                />
+              )}
             </div>
           ))}
         </div>
@@ -841,42 +1037,61 @@ export default function Onboarding() {
           {step === 1 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">Venue Details</h2>
-                <p className="text-sm text-neutral-500">Basic information and branding for your personalized experience</p>
+                <h2 className="text-xl font-medium text-neutral-900">
+                  Venue Details
+                </h2>
+                <p className="text-sm text-neutral-500">
+                  Basic information and branding for your personalized
+                  experience
+                </p>
               </div>
 
               <div className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-sm text-neutral-600">Venue Name</Label>
-                    <Input 
+                    <Label className="text-sm text-neutral-600">
+                      Venue Name
+                    </Label>
+                    <Input
                       {...register("venueName")}
                       placeholder="The Grand Estate"
                       className="mt-1"
                     />
-                    {errors.venueName && <p className="text-xs text-red-500 mt-1">{errors.venueName.message}</p>}
+                    {errors.venueName && (
+                      <p className="text-xs text-red-500 mt-1">
+                        {errors.venueName.message}
+                      </p>
+                    )}
                   </div>
 
                   <div>
                     <Label className="text-sm text-neutral-600">Location</Label>
                     <div className="relative mt-1">
                       <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
-                      <Input 
+                      <Input
                         {...register("venueLocation")}
                         placeholder="San Francisco, CA"
                         className="pl-10"
                       />
                     </div>
-                    {errors.venueLocation && <p className="text-xs text-red-500 mt-1">{errors.venueLocation.message}</p>}
+                    {errors.venueLocation && (
+                      <p className="text-xs text-red-500 mt-1">
+                        {errors.venueLocation.message}
+                      </p>
+                    )}
                   </div>
                 </div>
 
                 <div className="border-t border-neutral-100 pt-6">
-                  <p className="text-sm font-medium text-neutral-700 mb-4">Branding</p>
-                  
+                  <p className="text-sm font-medium text-neutral-700 mb-4">
+                    Branding
+                  </p>
+
                   <div className="flex gap-8">
                     <div>
-                      <Label className="text-sm text-neutral-600 mb-2 block">Logo</Label>
+                      <Label className="text-sm text-neutral-600 mb-2 block">
+                        Logo
+                      </Label>
                       <LogoUpload
                         onUpload={(url) => setValue("logoUrl", url)}
                         currentUrl={logoUrl}
@@ -884,7 +1099,9 @@ export default function Onboarding() {
                     </div>
 
                     <div>
-                      <Label className="text-sm text-neutral-600 mb-2 block">Cover Photo</Label>
+                      <Label className="text-sm text-neutral-600 mb-2 block">
+                        Cover Photo
+                      </Label>
                       <CoverPhotoUpload
                         onUpload={(url) => setValue("coverPhotoUrl", url)}
                         currentUrl={coverPhotoUrl}
@@ -892,22 +1109,30 @@ export default function Onboarding() {
                     </div>
 
                     <div className="flex-1">
-                      <Label className="text-sm text-neutral-600 mb-2 block">Brand Color</Label>
+                      <Label className="text-sm text-neutral-600 mb-2 block">
+                        Brand Color
+                      </Label>
                       <div className="flex items-center gap-3">
                         <input
                           type="color"
                           value={brandColor}
-                          onChange={(e) => setValue("brandColor", e.target.value)}
+                          onChange={(e) =>
+                            setValue("brandColor", e.target.value)
+                          }
                           className="w-12 h-12 rounded-lg border border-neutral-200 cursor-pointer"
                         />
                         <Input
                           value={brandColor}
-                          onChange={(e) => setValue("brandColor", e.target.value)}
+                          onChange={(e) =>
+                            setValue("brandColor", e.target.value)
+                          }
                           placeholder="#1a1a1a"
                           className="w-28 font-mono text-sm"
                         />
                       </div>
-                      <p className="text-xs text-neutral-500 mt-2">Used for buttons on your landing page</p>
+                      <p className="text-xs text-neutral-500 mt-2">
+                        Used for buttons on your landing page
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -930,8 +1155,12 @@ export default function Onboarding() {
           {step === 2 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">Your Spaces</h2>
-                <p className="text-sm text-neutral-500">Add each event space where couples can host their celebration</p>
+                <h2 className="text-xl font-medium text-neutral-900">
+                  Your Spaces
+                </h2>
+                <p className="text-sm text-neutral-500">
+                  Add each event space where couples can host their celebration
+                </p>
               </div>
 
               <div className="space-y-4">
@@ -942,9 +1171,9 @@ export default function Onboarding() {
                     register={register}
                     remove={() => {
                       removeSpace(index);
-                      setNewSpaceIndices(prev => {
+                      setNewSpaceIndices((prev) => {
                         const next = new Set<number>();
-                        prev.forEach(i => {
+                        prev.forEach((i) => {
                           if (i < index) next.add(i);
                           else if (i > index) next.add(i - 1);
                         });
@@ -964,8 +1193,14 @@ export default function Onboarding() {
                   className="w-full"
                   onClick={() => {
                     const newIndex = spaceFields.length;
-                    appendSpace({ name: "", description: "", maxCapacity: undefined, imageUrl: "", scenes: [] });
-                    setNewSpaceIndices(prev => new Set(prev).add(newIndex));
+                    appendSpace({
+                      name: "",
+                      description: "",
+                      maxCapacity: undefined,
+                      imageUrl: "",
+                      scenes: [],
+                    });
+                    setNewSpaceIndices((prev) => new Set(prev).add(newIndex));
                   }}
                 >
                   <Plus className="w-4 h-4 mr-2" /> Add Another Space
@@ -977,8 +1212,12 @@ export default function Onboarding() {
           {step === 3 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">Scenes for Each Space</h2>
-                <p className="text-sm text-neutral-500">Define the different setup styles available in each space</p>
+                <h2 className="text-xl font-medium text-neutral-900">
+                  Scenes for Each Space
+                </h2>
+                <p className="text-sm text-neutral-500">
+                  Define the different setup styles available in each space
+                </p>
               </div>
 
               <div className="space-y-6">
@@ -1000,7 +1239,11 @@ export default function Onboarding() {
 
           <div className="flex justify-between pt-4 border-t border-neutral-100">
             {step > 1 ? (
-              <Button type="button" variant="ghost" onClick={() => setStep(step - 1)}>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setStep(step - 1)}
+              >
                 Back
               </Button>
             ) : (
@@ -1013,7 +1256,9 @@ export default function Onboarding() {
               </Button>
             ) : (
               <Button type="submit" disabled={submitMutation.isPending}>
-                {submitMutation.isPending ? "Submitting..." : "Complete Onboarding"}
+                {submitMutation.isPending
+                  ? "Submitting..."
+                  : "Complete Onboarding"}
               </Button>
             )}
           </div>

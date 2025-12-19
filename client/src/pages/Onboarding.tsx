@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
+import { Link } from "wouter";
 import {
   Plus,
   Trash2,
@@ -16,6 +17,7 @@ import {
   Users,
   Eye,
   FileImage,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1057,6 +1059,23 @@ export default function Onboarding() {
 
   return (
     <div className="min-h-screen bg-white">
+      <nav className="border-b border-gray-100">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <Link href="/">
+              <div className="flex items-center gap-2 cursor-pointer">
+                <Sparkles className="h-6 w-6 text-gray-900" />
+                <span className="text-xl font-semibold text-gray-900">Envision</span>
+              </div>
+            </Link>
+            <div className="flex items-center gap-6">
+              <span className="text-sm font-medium text-gray-900">
+                Venue Onboarding
+              </span>
+            </div>
+          </div>
+        </div>
+      </nav>
       {showPreview && (
         <LandingPagePreview
           venueName={venueName}

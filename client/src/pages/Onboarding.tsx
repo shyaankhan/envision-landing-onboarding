@@ -447,13 +447,11 @@ function SpaceCardStep2({
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-3 mt-1 text-sm text-neutral-500 w-auto">
-                {spaceDescription && (
-                  <span className="truncate max-w-[200px] text-justify">
-                    {spaceDescription}
-                  </span>
-                )}
-              </div>
+              {spaceDescription && (
+                <p className="text-sm text-neutral-500 truncate mt-1">
+                  {spaceDescription}
+                </p>
+              )}
             </div>
 
             <div className="flex gap-1 ml-2">

@@ -66,9 +66,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const venue = await storage.createVenue({
         name: data.venueName,
         location: data.venueLocation,
-        contactName: data.contactName || null,
-        contactEmail: data.contactEmail || null,
-        contactPhone: data.contactPhone || null,
+        logoUrl: data.logoUrl || null,
+        coverPhotoUrl: data.coverPhotoUrl || null,
+        brandColor: data.brandColor || null,
       });
 
       for (const spaceData of data.spaces) {

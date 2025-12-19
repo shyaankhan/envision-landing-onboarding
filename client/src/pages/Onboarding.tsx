@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { Plus, Trash2, Upload, X, Check, ChevronRight, MapPin, Building2, Image, Pencil, Users } from "lucide-react";
+import { Plus, Trash2, Upload, X, Check, ChevronRight, MapPin, Building2, Image, Pencil, Users, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,9 +16,9 @@ import { z } from "zod";
 const formSchema = z.object({
   venueName: z.string().min(1, "Venue name is required"),
   venueLocation: z.string().min(1, "Location is required"),
-  contactName: z.string().optional(),
-  contactEmail: z.string().email("Invalid email").optional().or(z.literal("")),
-  contactPhone: z.string().optional(),
+  logoUrl: z.string().optional(),
+  coverPhotoUrl: z.string().optional(),
+  brandColor: z.string().optional().default("#1a1a1a"),
   spaces: z.array(z.object({
     name: z.string().min(1, "Space name is required"),
     description: z.string().optional(),
@@ -33,6 +33,186 @@ const formSchema = z.object({
 });
 
 type FormData = z.infer<typeof formSchema>;
+
+function LogoUpload({ 
+  onUpload, 
+  currentUrl 
+}: { 
+  onUpload: (url: string) => void;
+  currentUrl?: string;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [preview, setPreview] = useState<string | null>(currentUrl || null);
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files?.length) return;
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", files[0]);
+      const res = await fetch("/api/upload", { method: "POST", body: formData });
+      const data = await res.json();
+      setPreview(data.url);
+      onUpload(data.url);
+    } catch (error) {
+      console.error("Upload failed:", error);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      {preview ? (
+        <div className="relative w-24 h-24 rounded-lg overflow-hidden bg-neutral-100 border border-neutral-200">
+          <img src={preview} alt="Logo" className="w-full h-full object-contain p-2" />
+          <button
+            type="button"
+            onClick={(e) => { e.preventDefault(); setPreview(null); onUpload(""); }}
+            className="absolute top-1 right-1 p-1 bg-white/90 backdrop-blur-sm rounded-full shadow-sm hover:bg-white transition-colors"
+          >
+            <X className="w-3 h-3 text-neutral-600" />
+          </button>
+        </div>
+      ) : (
+        <label className="flex flex-col items-center justify-center w-24 h-24 border-2 border-dashed border-neutral-300 rounded-lg cursor-pointer hover:border-neutral-400 transition-colors bg-neutral-50/50">
+          <input
+            type="file"
+            className="hidden"
+            onChange={handleUpload}
+            accept="image/*"
+            disabled={uploading}
+          />
+          <div className="flex flex-col items-center gap-1 text-neutral-400">
+            <Upload className="w-5 h-5" />
+            <span className="text-xs">{uploading ? "..." : "Logo"}</span>
+          </div>
+        </label>
+      )}
+      <p className="text-xs text-neutral-500">Square format</p>
+    </div>
+  );
+}
+
+function CoverPhotoUpload({ 
+  onUpload, 
+  currentUrl 
+}: { 
+  onUpload: (url: string) => void;
+  currentUrl?: string;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [preview, setPreview] = useState<string | null>(currentUrl || null);
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files?.length) return;
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", files[0]);
+      const res = await fetch("/api/upload", { method: "POST", body: formData });
+      const data = await res.json();
+      setPreview(data.url);
+      onUpload(data.url);
+    } catch (error) {
+      console.error("Upload failed:", error);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      {preview ? (
+        <div className="relative w-32 h-48 rounded-lg overflow-hidden bg-neutral-100 border border-neutral-200">
+          <img src={preview} alt="Cover" className="w-full h-full object-cover" />
+          <button
+            type="button"
+            onClick={(e) => { e.preventDefault(); setPreview(null); onUpload(""); }}
+            className="absolute top-2 right-2 p-1 bg-white/90 backdrop-blur-sm rounded-full shadow-sm hover:bg-white transition-colors"
+          >
+            <X className="w-3 h-3 text-neutral-600" />
+          </button>
+        </div>
+      ) : (
+        <label className="flex flex-col items-center justify-center w-32 h-48 border-2 border-dashed border-neutral-300 rounded-lg cursor-pointer hover:border-neutral-400 transition-colors bg-neutral-50/50">
+          <input
+            type="file"
+            className="hidden"
+            onChange={handleUpload}
+            accept="image/*"
+            disabled={uploading}
+          />
+          <div className="flex flex-col items-center gap-1 text-neutral-400">
+            <Image className="w-6 h-6" />
+            <span className="text-xs text-center px-2">{uploading ? "..." : "Cover Photo"}</span>
+          </div>
+        </label>
+      )}
+      <p className="text-xs text-neutral-500">Portrait format preferred</p>
+    </div>
+  );
+}
+
+function LandingPagePreview({ 
+  venueName, 
+  logoUrl, 
+  coverPhotoUrl, 
+  brandColor,
+  onClose 
+}: { 
+  venueName: string;
+  logoUrl?: string;
+  coverPhotoUrl?: string;
+  brandColor: string;
+  onClose: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-white rounded-xl overflow-hidden shadow-2xl w-full max-w-5xl h-[600px] flex" onClick={e => e.stopPropagation()}>
+        <div className="flex-1 flex flex-col items-center justify-center p-12 bg-[#f8f7f5]" style={{ width: '66.67%' }}>
+          {logoUrl && (
+            <img src={logoUrl} alt="Logo" className="w-24 h-24 object-contain mb-6" />
+          )}
+          <h1 
+            className="text-3xl text-center text-neutral-800 max-w-lg"
+            style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          >
+            Bring your dream wedding to life at{" "}
+            <span className="underline decoration-1 underline-offset-4">
+              {venueName || "Your Venue"}
+            </span>
+          </h1>
+          <button
+            type="button"
+            className="mt-8 px-6 py-2.5 text-white text-sm font-medium rounded cursor-default"
+            style={{ backgroundColor: brandColor }}
+          >
+            Create Your Vision
+          </button>
+        </div>
+        <div className="w-1/3 bg-neutral-200 relative">
+          {coverPhotoUrl ? (
+            <img src={coverPhotoUrl} alt="Cover" className="w-full h-full object-cover" />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-neutral-400">
+              <Image className="w-16 h-16" />
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 right-4 p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-lg hover:bg-white transition-colors"
+        >
+          <X className="w-5 h-5 text-neutral-600" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function FileUpload({ 
   onUpload, 
@@ -411,15 +591,16 @@ export default function Onboarding() {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
   const [newSpaceIndices, setNewSpaceIndices] = useState<Set<number>>(new Set([0]));
+  const [showPreview, setShowPreview] = useState(false);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       venueName: "",
       venueLocation: "",
-      contactName: "",
-      contactEmail: "",
-      contactPhone: "",
+      logoUrl: "",
+      coverPhotoUrl: "",
+      brandColor: "#1a1a1a",
       spaces: [{ name: "", description: "", maxCapacity: undefined, imageUrl: "", scenes: [] }]
     }
   });
@@ -432,15 +613,20 @@ export default function Onboarding() {
   });
 
   const spaces = watch("spaces");
+  const venueName = watch("venueName");
+  const venueLocation = watch("venueLocation");
+  const logoUrl = watch("logoUrl");
+  const coverPhotoUrl = watch("coverPhotoUrl");
+  const brandColor = watch("brandColor") || "#1a1a1a";
 
   const submitMutation = useMutation({
     mutationFn: async (data: FormData) => {
       const payload: VenueOnboardingData = {
         venueName: data.venueName,
         venueLocation: data.venueLocation,
-        contactName: data.contactName,
-        contactEmail: data.contactEmail,
-        contactPhone: data.contactPhone,
+        logoUrl: data.logoUrl,
+        coverPhotoUrl: data.coverPhotoUrl,
+        brandColor: data.brandColor,
         spaces: data.spaces.map(space => ({
           name: space.name,
           description: space.description,
@@ -467,7 +653,7 @@ export default function Onboarding() {
 
   const nextStep = async () => {
     if (step === 1) {
-      const valid = await trigger(["venueName", "venueLocation", "contactName", "contactEmail", "contactPhone"]);
+      const valid = await trigger(["venueName", "venueLocation"]);
       if (valid) setStep(2);
     } else if (step === 2) {
       const valid = await trigger("spaces");
@@ -502,17 +688,26 @@ export default function Onboarding() {
 
   return (
     <div className="min-h-screen bg-white">
+      {showPreview && (
+        <LandingPagePreview
+          venueName={venueName}
+          logoUrl={logoUrl}
+          coverPhotoUrl={coverPhotoUrl}
+          brandColor={brandColor}
+          onClose={() => setShowPreview(false)}
+        />
+      )}
       <div className="max-w-3xl mx-auto px-4 py-12">
         <div className="mb-10">
           <div className="flex items-center gap-2 text-sm text-neutral-500 mb-4">
             <Building2 className="w-4 h-4" />
-            <span>Venue Onboarding</span>
+            <span>Envision setup</span>
           </div>
           <h1 className="text-3xl font-semibold text-neutral-900 tracking-tight">
-            Welcome to the onboarding
+            {venueName ? `Setting up ${venueName}` : "Welcome to Envision setup"}
           </h1>
           <p className="text-neutral-600 mt-2">
-            Let's get your venue set up. This will only take a few minutes.
+            {venueLocation ? `${venueLocation} — ` : ""}Let's get your venue ready for AI design. This will only take a few minutes.
           </p>
         </div>
 
@@ -533,70 +728,87 @@ export default function Onboarding() {
           {step === 1 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">Venue & Contact Information</h2>
-                <p className="text-sm text-neutral-500">Tell us about your venue and who to contact</p>
+                <h2 className="text-xl font-medium text-neutral-900">Venue Information & Branding</h2>
+                <p className="text-sm text-neutral-500">Tell us about your venue and customize your landing page</p>
               </div>
 
-              <div className="space-y-4">
-                <div>
-                  <Label className="text-sm text-neutral-600">Venue Name</Label>
-                  <Input 
-                    {...register("venueName")}
-                    placeholder="The Grand Estate"
-                    className="mt-1"
-                  />
-                  {errors.venueName && <p className="text-xs text-red-500 mt-1">{errors.venueName.message}</p>}
-                </div>
-
-                <div>
-                  <Label className="text-sm text-neutral-600">Location</Label>
-                  <div className="relative mt-1">
-                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
+              <div className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm text-neutral-600">Venue Name</Label>
                     <Input 
-                      {...register("venueLocation")}
-                      placeholder="123 Wedding Lane, New York, NY"
-                      className="pl-10"
+                      {...register("venueName")}
+                      placeholder="The Grand Estate"
+                      className="mt-1"
                     />
+                    {errors.venueName && <p className="text-xs text-red-500 mt-1">{errors.venueName.message}</p>}
                   </div>
-                  {errors.venueLocation && <p className="text-xs text-red-500 mt-1">{errors.venueLocation.message}</p>}
+
+                  <div>
+                    <Label className="text-sm text-neutral-600">Location</Label>
+                    <div className="relative mt-1">
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
+                      <Input 
+                        {...register("venueLocation")}
+                        placeholder="San Francisco, CA"
+                        className="pl-10"
+                      />
+                    </div>
+                    {errors.venueLocation && <p className="text-xs text-red-500 mt-1">{errors.venueLocation.message}</p>}
+                  </div>
                 </div>
 
-                <div className="border-t border-neutral-100 pt-4 mt-6">
-                  <p className="text-sm font-medium text-neutral-700 mb-4">Contact Details</p>
+                <div className="border-t border-neutral-100 pt-6">
+                  <p className="text-sm font-medium text-neutral-700 mb-4">Branding</p>
                   
-                  <div className="space-y-4">
+                  <div className="flex gap-8">
                     <div>
-                      <Label className="text-sm text-neutral-600">Contact Name</Label>
-                      <Input 
-                        {...register("contactName")}
-                        placeholder="Jane Smith"
-                        className="mt-1"
+                      <Label className="text-sm text-neutral-600 mb-2 block">Logo</Label>
+                      <LogoUpload
+                        onUpload={(url) => setValue("logoUrl", url)}
+                        currentUrl={logoUrl}
                       />
                     </div>
 
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <div>
-                        <Label className="text-sm text-neutral-600">Email</Label>
-                        <Input 
-                          type="email"
-                          {...register("contactEmail")}
-                          placeholder="jane@venue.com"
-                          className="mt-1"
-                        />
-                        {errors.contactEmail && <p className="text-xs text-red-500 mt-1">{errors.contactEmail.message}</p>}
-                      </div>
+                    <div>
+                      <Label className="text-sm text-neutral-600 mb-2 block">Cover Photo</Label>
+                      <CoverPhotoUpload
+                        onUpload={(url) => setValue("coverPhotoUrl", url)}
+                        currentUrl={coverPhotoUrl}
+                      />
+                    </div>
 
-                      <div>
-                        <Label className="text-sm text-neutral-600">Phone</Label>
-                        <Input 
-                          type="tel"
-                          {...register("contactPhone")}
-                          placeholder="(555) 123-4567"
-                          className="mt-1"
+                    <div className="flex-1">
+                      <Label className="text-sm text-neutral-600 mb-2 block">Brand Color</Label>
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="color"
+                          value={brandColor}
+                          onChange={(e) => setValue("brandColor", e.target.value)}
+                          className="w-12 h-12 rounded-lg border border-neutral-200 cursor-pointer"
+                        />
+                        <Input
+                          value={brandColor}
+                          onChange={(e) => setValue("brandColor", e.target.value)}
+                          placeholder="#1a1a1a"
+                          className="w-28 font-mono text-sm"
                         />
                       </div>
+                      <p className="text-xs text-neutral-500 mt-2">Used for buttons on your landing page</p>
                     </div>
                   </div>
+                </div>
+
+                <div className="border-t border-neutral-100 pt-6">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setShowPreview(true)}
+                    className="w-full"
+                  >
+                    <Eye className="w-4 h-4 mr-2" />
+                    Preview Landing Page
+                  </Button>
                 </div>
               </div>
             </div>
@@ -605,7 +817,9 @@ export default function Onboarding() {
           {step === 2 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">Your Spaces</h2>
+                <h2 className="text-xl font-medium text-neutral-900">
+                  {venueName ? `Spaces at ${venueName}` : "Your Spaces"}
+                </h2>
                 <p className="text-sm text-neutral-500">Add all the spaces available at your venue</p>
               </div>
 
@@ -652,8 +866,10 @@ export default function Onboarding() {
           {step === 3 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">Scenes for Each Space</h2>
-                <p className="text-sm text-neutral-500">Now add the different setups (scenes) for each of your spaces</p>
+                <h2 className="text-xl font-medium text-neutral-900">
+                  {venueName ? `Scene Setups for ${venueName}` : "Scenes for Each Space"}
+                </h2>
+                <p className="text-sm text-neutral-500">Add the different setups (scenes) for each of your spaces</p>
               </div>
 
               <div className="space-y-6">

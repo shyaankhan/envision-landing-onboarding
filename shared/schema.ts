@@ -13,9 +13,9 @@ export const venues = pgTable("venues", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   location: text("location").notNull(),
-  contactName: text("contact_name"),
-  contactEmail: text("contact_email"),
-  contactPhone: text("contact_phone"),
+  logoUrl: text("logo_url"),
+  coverPhotoUrl: text("cover_photo_url"),
+  brandColor: text("brand_color"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -84,9 +84,9 @@ export const spaceFormSchema = z.object({
 export const venueOnboardingSchema = z.object({
   venueName: z.string().min(1, "Venue name is required"),
   venueLocation: z.string().min(1, "Location is required"),
-  contactName: z.string().optional(),
-  contactEmail: z.string().email("Invalid email").optional().or(z.literal("")),
-  contactPhone: z.string().optional(),
+  logoUrl: z.string().optional(),
+  coverPhotoUrl: z.string().optional(),
+  brandColor: z.string().optional(),
   spaces: z.array(spaceFormSchema).min(1, "At least one space is required"),
 });
 

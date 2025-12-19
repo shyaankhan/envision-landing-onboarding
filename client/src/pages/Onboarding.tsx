@@ -418,10 +418,10 @@ function SpaceCardStep2({
 
   if (!isEditing) {
     return (
-      <Card className="overflow-hidden bg-white border border-neutral-200">
-        <div className="flex">
+      <Card className="overflow-hidden bg-white border border-neutral-200 p-3">
+        <div className="flex items-start gap-3">
           {imageUrl ? (
-            <div className="w-24 h-24 flex-shrink-0">
+            <div className="w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden">
               <img
                 src={imageUrl}
                 alt={spaceName}
@@ -429,47 +429,46 @@ function SpaceCardStep2({
               />
             </div>
           ) : (
-            <div className="w-24 h-24 flex-shrink-0 bg-neutral-100 flex items-center justify-center">
-              <Image className="w-8 h-8 text-neutral-300" />
+            <div className="w-16 h-16 flex-shrink-0 bg-neutral-100 rounded-lg flex items-center justify-center">
+              <Image className="w-6 h-6 text-neutral-300" />
             </div>
           )}
 
-          <div className="flex-1 p-3 flex items-center justify-between overflow-hidden">
-            <div className="min-w-0 flex-1">
-              <h3 className="font-medium text-neutral-900 truncate">
-                {spaceName || `Space ${index + 1}`}
-              </h3>
-              <div className="flex items-center gap-3 mt-1 text-sm text-neutral-500">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="font-medium text-neutral-900">
+                  {spaceName || `Space ${index + 1}`}
+                </h3>
                 {maxCapacity && (
-                  <span className="flex items-center gap-1">
+                  <span className="flex items-center gap-1 text-sm text-neutral-500 mt-0.5">
                     <Users className="w-3.5 h-3.5" />
                     {maxCapacity} guests
                   </span>
                 )}
               </div>
-              {spaceDescription && (
-                <p className="text-sm text-neutral-500 truncate mt-1 w-full">
-                  {spaceDescription}
-                </p>
-              )}
+              <div className="flex gap-1 flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(true)}
+                  className="p-1.5 hover:bg-neutral-100 rounded transition-colors"
+                >
+                  <Pencil className="w-4 h-4 text-neutral-400" />
+                </button>
+                <button
+                  type="button"
+                  onClick={remove}
+                  className="p-1.5 hover:bg-neutral-100 rounded transition-colors"
+                >
+                  <Trash2 className="w-4 h-4 text-neutral-400" />
+                </button>
+              </div>
             </div>
-
-            <div className="flex gap-1 ml-2">
-              <button
-                type="button"
-                onClick={() => setIsEditing(true)}
-                className="p-1.5 hover:bg-neutral-100 rounded transition-colors"
-              >
-                <Pencil className="w-4 h-4 text-neutral-400" />
-              </button>
-              <button
-                type="button"
-                onClick={remove}
-                className="p-1.5 hover:bg-neutral-100 rounded transition-colors"
-              >
-                <Trash2 className="w-4 h-4 text-neutral-400" />
-              </button>
-            </div>
+            {spaceDescription && (
+              <p className="text-sm text-neutral-500 mt-2 break-words">
+                {spaceDescription}
+              </p>
+            )}
           </div>
         </div>
       </Card>

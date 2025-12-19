@@ -4,15 +4,12 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
-
-import { Svgexport } from "@/pages/Svgexport";
+import Onboarding from "@/pages/Onboarding";
 
 function Router() {
   return (
     <Switch>
-      {/* Add pages below */}
-      <Route path="/" component={Svgexport} />
-      {/* Fallback to 404 */}
+      <Route path="/" component={Onboarding} />
       <Route component={NotFound} />
     </Switch>
   );

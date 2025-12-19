@@ -181,7 +181,7 @@ function SpaceCardStep2({
           <FileUpload
             onUpload={(urls) => setValue(`spaces.${index}.imageUrl`, urls[0] || "")}
             currentUrl={imageUrl}
-            hint="Must be high quality, a clear photo of the empty space. Anything in this photo will likely be shown in the output. The camera perspective will be represented in the output since this image will serve as the 'Canvas'."
+            hint="Upload a high-quality photo of the empty space. This image becomes your canvas — the angle and everything visible will appear in the final output."
           />
         </div>
       </div>

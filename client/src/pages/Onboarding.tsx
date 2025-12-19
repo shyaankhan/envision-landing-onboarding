@@ -118,7 +118,7 @@ function LogoUpload({
             type="file"
             className="hidden"
             onChange={handleUpload}
-            accept="image/*"
+            accept="image/*,.svg,image/svg+xml"
             disabled={uploading}
           />
           <div className="flex flex-col items-center gap-1 text-neutral-400">
@@ -127,7 +127,7 @@ function LogoUpload({
           </div>
         </label>
       )}
-      <p className="text-xs text-neutral-500">Square format</p>
+      <p className="text-xs text-neutral-500">Square format, SVG supported</p>
     </div>
   );
 }

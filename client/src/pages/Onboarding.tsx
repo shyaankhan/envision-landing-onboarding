@@ -178,7 +178,7 @@ function LandingPagePreview({
           )}
           <h1 
             className="text-3xl text-center text-neutral-800 max-w-lg"
-            style={{ fontFamily: "'Cormorant Garamond', serif" }}
+            style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 600 }}
           >
             Bring your dream wedding to life at{" "}
             <span className="underline decoration-1 underline-offset-4">
@@ -677,9 +677,11 @@ export default function Onboarding() {
           <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center">
             <Check className="w-8 h-8 text-green-600" />
           </div>
-          <h1 className="text-2xl font-semibold text-neutral-900">You're all set!</h1>
+          <h1 className="text-2xl font-semibold text-neutral-900">
+            {venueName ? `${venueName} is ready` : "You're all set!"}
+          </h1>
           <p className="text-neutral-600 max-w-md">
-            Thank you for completing your venue onboarding. We'll review your information and get your venue set up in our AI design software.
+            Your venue is now configured. Couples will be able to visualize their dream wedding at your beautiful spaces.
           </p>
         </div>
       </div>
@@ -701,13 +703,13 @@ export default function Onboarding() {
         <div className="mb-10">
           <div className="flex items-center gap-2 text-sm text-neutral-500 mb-4">
             <Building2 className="w-4 h-4" />
-            <span>Envision setup</span>
+            <span>Venue Onboarding</span>
           </div>
           <h1 className="text-3xl font-semibold text-neutral-900 tracking-tight">
-            {venueName ? `Setting up ${venueName}` : "Welcome to Envision setup"}
+            {venueName ? `Configure ${venueName}` : "Set up your venue"}
           </h1>
           <p className="text-neutral-600 mt-2">
-            {venueLocation ? `${venueLocation} — ` : ""}Let's get your venue ready for AI design. This will only take a few minutes.
+            {venueLocation ? `${venueLocation} — ` : ""}We'll personalize your AI design experience based on your venue's unique spaces and branding.
           </p>
         </div>
 
@@ -728,8 +730,8 @@ export default function Onboarding() {
           {step === 1 && (
             <div className="space-y-6">
               <div className="space-y-1">
-                <h2 className="text-xl font-medium text-neutral-900">Venue Information & Branding</h2>
-                <p className="text-sm text-neutral-500">Tell us about your venue and customize your landing page</p>
+                <h2 className="text-xl font-medium text-neutral-900">Venue Details</h2>
+                <p className="text-sm text-neutral-500">Basic information and branding for your personalized experience</p>
               </div>
 
               <div className="space-y-6">
@@ -820,7 +822,7 @@ export default function Onboarding() {
                 <h2 className="text-xl font-medium text-neutral-900">
                   {venueName ? `Spaces at ${venueName}` : "Your Spaces"}
                 </h2>
-                <p className="text-sm text-neutral-500">Add all the spaces available at your venue</p>
+                <p className="text-sm text-neutral-500">Add each event space where couples can host their celebration</p>
               </div>
 
               <div className="space-y-4">
@@ -867,9 +869,9 @@ export default function Onboarding() {
             <div className="space-y-6">
               <div className="space-y-1">
                 <h2 className="text-xl font-medium text-neutral-900">
-                  {venueName ? `Scene Setups for ${venueName}` : "Scenes for Each Space"}
+                  {venueName ? `Design Options for ${venueName}` : "Scenes for Each Space"}
                 </h2>
-                <p className="text-sm text-neutral-500">Add the different setups (scenes) for each of your spaces</p>
+                <p className="text-sm text-neutral-500">Define the different setup styles available in each space</p>
               </div>
 
               <div className="space-y-6">

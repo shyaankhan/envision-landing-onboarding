@@ -419,7 +419,7 @@ function SpaceCardStep2({
   if (!isEditing) {
     return (
       <Card className="overflow-hidden bg-white border border-neutral-200 p-3">
-        <div className="flex items-start gap-3">
+        <div className="flex items-center gap-3">
           {imageUrl ? (
             <div className="w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden">
               <img
@@ -618,8 +618,11 @@ function SceneCard({
             </span>
             {floorplans.length > 0 && (
               <div className="flex items-center gap-1 text-neutral-400">
-                <FileImage className="w-3.5 h-3.5" />
-                <span className="text-xs">{floorplans.length}</span>
+                <span className="text-xs">
+                  {floorplans.length} Floorplan
+                  {floorplans.length === 1 ? "" : "s"}
+                  uploaded
+                </span>
               </div>
             )}
           </div>
@@ -694,9 +697,12 @@ function SceneCard({
           <Label className="text-sm text-neutral-600">
             Floorplans (Optional)
           </Label>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            Upload images or PDFs of floorplans for this scene
+          </p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             {floorplans.map((url, i) => (
-              <div key={i} className="relative w-10 h-10">
+              <div key={i} className="relative w-20 h-20">
                 <img
                   src={url}
                   alt={`Floorplan ${i + 1}`}
@@ -713,7 +719,7 @@ function SceneCard({
                 </button>
               </div>
             ))}
-            <label className="w-10 h-10 border border-dashed border-neutral-300 rounded flex items-center justify-center cursor-pointer hover:border-neutral-400 transition-colors">
+            <label className="w-20 h-20 border border-dashed border-neutral-300 rounded flex items-center justify-center cursor-pointer hover:border-neutral-400 transition-colors">
               <input
                 type="file"
                 className="hidden"
@@ -1034,10 +1040,10 @@ export default function Onboarding() {
           ))}
         </div>
 
-        <form 
-          onSubmit={handleSubmit(onSubmit)} 
+        <form
+          onSubmit={handleSubmit(onSubmit)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
+            if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
               e.preventDefault();
             }
           }}
@@ -1264,8 +1270,8 @@ export default function Onboarding() {
                 Continue <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             ) : (
-              <Button 
-                type="submit" 
+              <Button
+                type="submit"
                 disabled={submitMutation.isPending}
                 onClick={() => setSubmitAttempted(true)}
               >

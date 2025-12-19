@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { Plus, Trash2, Upload, X, Check, ChevronRight, MapPin, Building2, Image } from "lucide-react";
+import { Plus, Trash2, Upload, X, Check, ChevronRight, MapPin, Building2, Image, Pencil, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -79,34 +79,48 @@ function FileUpload({
 
   return (
     <div className="space-y-2">
-      <label className="flex flex-col items-center justify-center w-full h-32 border border-dashed border-neutral-300 rounded-lg cursor-pointer hover:border-neutral-400 transition-colors bg-neutral-50/50">
-        <input
-          type="file"
-          className="hidden"
-          onChange={handleUpload}
-          multiple={multiple}
-          accept={accept}
-          disabled={uploading}
-        />
-        {preview && !multiple ? (
-          <div className="relative w-full h-full">
-            <img src={preview} alt="Preview" className="w-full h-full object-cover rounded-lg" />
-            <button
-              type="button"
-              onClick={(e) => { e.preventDefault(); setPreview(null); onUpload([]); }}
-              className="absolute top-2 right-2 p-1 bg-white rounded-full shadow-sm hover:bg-neutral-100"
-            >
-              <X className="w-4 h-4 text-neutral-600" />
-            </button>
-          </div>
-        ) : (
+      {preview && !multiple ? (
+        <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-neutral-100">
+          <img src={preview} alt="Preview" className="w-full h-full object-cover" />
+          <button
+            type="button"
+            onClick={(e) => { e.preventDefault(); setPreview(null); onUpload([]); }}
+            className="absolute top-3 right-3 p-1.5 bg-white/90 backdrop-blur-sm rounded-full shadow-sm hover:bg-white transition-colors"
+          >
+            <X className="w-4 h-4 text-neutral-600" />
+          </button>
+          <label className="absolute bottom-3 right-3 px-3 py-1.5 bg-white/90 backdrop-blur-sm rounded-lg shadow-sm hover:bg-white transition-colors cursor-pointer text-sm text-neutral-700 flex items-center gap-1.5">
+            <Upload className="w-4 h-4" />
+            Replace
+            <input
+              type="file"
+              className="hidden"
+              onChange={handleUpload}
+              accept={accept}
+              disabled={uploading}
+            />
+          </label>
+        </div>
+      ) : (
+        <label className="flex flex-col items-center justify-center w-full aspect-video border-2 border-dashed border-neutral-300 rounded-lg cursor-pointer hover:border-neutral-400 transition-colors bg-neutral-50/50">
+          <input
+            type="file"
+            className="hidden"
+            onChange={handleUpload}
+            multiple={multiple}
+            accept={accept}
+            disabled={uploading}
+          />
           <div className="flex flex-col items-center gap-2 text-neutral-500">
-            <Upload className="w-6 h-6" />
-            <span className="text-sm">{uploading ? "Uploading..." : "Click to upload"}</span>
+            <div className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center">
+              <Upload className="w-6 h-6" />
+            </div>
+            <span className="text-sm font-medium">{uploading ? "Uploading..." : "Click to upload image"}</span>
+            <span className="text-xs text-neutral-400">JPG, PNG or WebP</span>
           </div>
-        )}
-      </label>
-      {hint && <p className="text-xs text-neutral-500">{hint}</p>}
+        </label>
+      )}
+      {hint && !preview && <p className="text-xs text-neutral-500">{hint}</p>}
     </div>
   );
 }
@@ -117,7 +131,8 @@ function SpaceCardStep2({
   remove,
   errors,
   setValue,
-  watch
+  watch,
+  isNew = false
 }: { 
   index: number;
   register: any;
@@ -125,17 +140,78 @@ function SpaceCardStep2({
   errors: any;
   setValue: any;
   watch: any;
+  isNew?: boolean;
 }) {
+  const [isEditing, setIsEditing] = useState(isNew);
   const imageUrl = watch(`spaces.${index}.imageUrl`);
+  const spaceName = watch(`spaces.${index}.name`);
+  const spaceDescription = watch(`spaces.${index}.description`);
+  const maxCapacity = watch(`spaces.${index}.maxCapacity`);
+
+  const canFinish = spaceName && spaceName.trim().length > 0;
+
+  if (!isEditing) {
+    return (
+      <Card className="overflow-hidden bg-white border border-neutral-200">
+        <div className="relative">
+          {imageUrl ? (
+            <div className="aspect-video w-full">
+              <img src={imageUrl} alt={spaceName} className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+            </div>
+          ) : (
+            <div className="aspect-video w-full bg-neutral-100 flex items-center justify-center">
+              <Image className="w-12 h-12 text-neutral-300" />
+            </div>
+          )}
+          
+          <div className="absolute bottom-0 left-0 right-0 p-4">
+            <h3 className="text-xl font-semibold text-white">{spaceName || `Space ${index + 1}`}</h3>
+            {maxCapacity && (
+              <div className="flex items-center gap-1 mt-1 text-white/80 text-sm">
+                <Users className="w-4 h-4" />
+                <span>Up to {maxCapacity} guests</span>
+              </div>
+            )}
+          </div>
+
+          <div className="absolute top-3 right-3 flex gap-2">
+            <button
+              type="button"
+              onClick={() => setIsEditing(true)}
+              className="p-2 bg-white/90 backdrop-blur-sm rounded-lg shadow-sm hover:bg-white transition-colors"
+            >
+              <Pencil className="w-4 h-4 text-neutral-600" />
+            </button>
+            <button
+              type="button"
+              onClick={remove}
+              className="p-2 bg-white/90 backdrop-blur-sm rounded-lg shadow-sm hover:bg-white transition-colors"
+            >
+              <Trash2 className="w-4 h-4 text-neutral-600" />
+            </button>
+          </div>
+        </div>
+        
+        {spaceDescription && (
+          <div className="p-4 border-t border-neutral-100">
+            <p className="text-sm text-neutral-600 line-clamp-2">{spaceDescription}</p>
+          </div>
+        )}
+      </Card>
+    );
+  }
 
   return (
-    <Card className="p-6 space-y-5 bg-neutral-50/50">
+    <Card className="p-6 space-y-5 bg-neutral-50/50 border-2 border-neutral-200">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-neutral-900 text-white flex items-center justify-center text-sm font-medium">
             {index + 1}
           </div>
-          <span className="font-medium text-neutral-900">Space {index + 1}</span>
+          <span className="font-medium text-neutral-900">
+            {spaceName || `New Space`}
+          </span>
         </div>
         <button type="button" onClick={remove} className="p-2 hover:bg-neutral-100 rounded-lg transition-colors">
           <Trash2 className="w-4 h-4 text-neutral-400" />
@@ -143,6 +219,15 @@ function SpaceCardStep2({
       </div>
 
       <div className="grid gap-4">
+        <div>
+          <Label className="text-sm text-neutral-600">Space Image (Canvas)</Label>
+          <FileUpload
+            onUpload={(urls) => setValue(`spaces.${index}.imageUrl`, urls[0] || "")}
+            currentUrl={imageUrl}
+            hint="Upload a high-quality photo of the empty space. This image becomes your canvas — the angle and everything visible will appear in the final output."
+          />
+        </div>
+
         <div className="grid md:grid-cols-2 gap-4">
           <div>
             <Label className="text-sm text-neutral-600">Space Name</Label>
@@ -175,15 +260,18 @@ function SpaceCardStep2({
             className="mt-1 min-h-[80px]"
           />
         </div>
+      </div>
 
-        <div>
-          <Label className="text-sm text-neutral-600">Space Image (Canvas)</Label>
-          <FileUpload
-            onUpload={(urls) => setValue(`spaces.${index}.imageUrl`, urls[0] || "")}
-            currentUrl={imageUrl}
-            hint="Upload a high-quality photo of the empty space. This image becomes your canvas — the angle and everything visible will appear in the final output."
-          />
-        </div>
+      <div className="flex justify-end pt-2">
+        <Button
+          type="button"
+          onClick={() => setIsEditing(false)}
+          disabled={!canFinish}
+          className="px-6"
+        >
+          <Check className="w-4 h-4 mr-2" />
+          Finish
+        </Button>
       </div>
     </Card>
   );
@@ -322,6 +410,7 @@ export default function Onboarding() {
   const { toast } = useToast();
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
+  const [newSpaceIndices, setNewSpaceIndices] = useState<Set<number>>(new Set([0]));
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -526,10 +615,21 @@ export default function Onboarding() {
                     key={field.id}
                     index={index}
                     register={register}
-                    remove={() => removeSpace(index)}
+                    remove={() => {
+                      removeSpace(index);
+                      setNewSpaceIndices(prev => {
+                        const next = new Set<number>();
+                        prev.forEach(i => {
+                          if (i < index) next.add(i);
+                          else if (i > index) next.add(i - 1);
+                        });
+                        return next;
+                      });
+                    }}
                     errors={errors}
                     setValue={setValue}
                     watch={watch}
+                    isNew={newSpaceIndices.has(index)}
                   />
                 ))}
 
@@ -537,7 +637,11 @@ export default function Onboarding() {
                   type="button"
                   variant="outline"
                   className="w-full"
-                  onClick={() => appendSpace({ name: "", description: "", maxCapacity: undefined, imageUrl: "", scenes: [] })}
+                  onClick={() => {
+                    const newIndex = spaceFields.length;
+                    appendSpace({ name: "", description: "", maxCapacity: undefined, imageUrl: "", scenes: [] });
+                    setNewSpaceIndices(prev => new Set(prev).add(newIndex));
+                  }}
                 >
                   <Plus className="w-4 h-4 mr-2" /> Add Another Space
                 </Button>

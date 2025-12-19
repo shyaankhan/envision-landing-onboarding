@@ -2,9 +2,44 @@ import express, { type Express, type Request, type Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { venueOnboardingSchema } from "@shared/schema";
+import { z } from "zod";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+
+const step1Schema = z.object({
+  venueId: z.string().optional(),
+  venueName: z.string().min(1, "Venue name is required"),
+  venueLocation: z.string().min(1, "Location is required"),
+  logoUrl: z.string().optional(),
+  coverPhotoUrl: z.string().optional(),
+  brandColor: z.string().optional(),
+});
+
+const step2Schema = z.object({
+  venueId: z.string(),
+  spaces: z.array(z.object({
+    name: z.string().min(1, "Space name is required"),
+    description: z.string().optional(),
+    maxCapacity: z.number().optional(),
+    imageUrl: z.string().optional(),
+  })).min(1, "At least one space is required"),
+});
+
+const step3Schema = z.object({
+  venueId: z.string(),
+  spaces: z.array(z.object({
+    name: z.string(),
+    description: z.string().optional(),
+    maxCapacity: z.number().optional(),
+    imageUrl: z.string().optional(),
+    scenes: z.array(z.object({
+      name: z.string().min(1, "Scene name is required"),
+      description: z.string().optional(),
+      floorplanUrls: z.array(z.string()).optional(),
+    })).min(1, "At least one scene is required"),
+  })),
+});
 
 const uploadDir = path.join(process.cwd(), "uploads");
 if (!fs.existsSync(uploadDir)) {
@@ -57,6 +92,114 @@ export async function registerRoutes(app: Express): Promise<Server> {
       filename: file.originalname,
     }));
     return res.json({ files });
+  });
+
+  app.post("/api/venues/onboard/step1", async (req: Request, res: Response) => {
+    try {
+      const data = step1Schema.parse(req.body);
+      
+      let venue;
+      if (data.venueId) {
+        venue = await storage.updateVenue(data.venueId, {
+          name: data.venueName,
+          location: data.venueLocation,
+          logoUrl: data.logoUrl || null,
+          coverPhotoUrl: data.coverPhotoUrl || null,
+          brandColor: data.brandColor || null,
+          onboardingStep: 1,
+        });
+        if (!venue) {
+          return res.status(404).json({ error: "Venue not found" });
+        }
+      } else {
+        venue = await storage.createVenue({
+          name: data.venueName,
+          location: data.venueLocation,
+          logoUrl: data.logoUrl || null,
+          coverPhotoUrl: data.coverPhotoUrl || null,
+          brandColor: data.brandColor || null,
+          status: "draft",
+          onboardingStep: 1,
+        });
+      }
+      
+      return res.json({ success: true, venueId: venue.id });
+    } catch (error: any) {
+      console.error("Step 1 error:", error);
+      return res.status(400).json({ error: error.message || "Invalid data" });
+    }
+  });
+
+  app.post("/api/venues/onboard/step2", async (req: Request, res: Response) => {
+    try {
+      const data = step2Schema.parse(req.body);
+      
+      const venue = await storage.getVenue(data.venueId);
+      if (!venue) {
+        return res.status(404).json({ error: "Venue not found" });
+      }
+      
+      await storage.deleteSpacesByVenue(data.venueId);
+      
+      for (const spaceData of data.spaces) {
+        await storage.createSpace({
+          venueId: data.venueId,
+          name: spaceData.name,
+          description: spaceData.description || null,
+          maxCapacity: spaceData.maxCapacity || null,
+          imageUrl: spaceData.imageUrl || null,
+        });
+      }
+      
+      await storage.updateVenue(data.venueId, { onboardingStep: 2 });
+      
+      return res.json({ success: true, venueId: data.venueId });
+    } catch (error: any) {
+      console.error("Step 2 error:", error);
+      return res.status(400).json({ error: error.message || "Invalid data" });
+    }
+  });
+
+  app.post("/api/venues/onboard/step3", async (req: Request, res: Response) => {
+    try {
+      const data = step3Schema.parse(req.body);
+      
+      const venue = await storage.getVenue(data.venueId);
+      if (!venue) {
+        return res.status(404).json({ error: "Venue not found" });
+      }
+      
+      await storage.deleteSpacesByVenue(data.venueId);
+      
+      for (const spaceData of data.spaces) {
+        const space = await storage.createSpace({
+          venueId: data.venueId,
+          name: spaceData.name,
+          description: spaceData.description || null,
+          maxCapacity: spaceData.maxCapacity || null,
+          imageUrl: spaceData.imageUrl || null,
+        });
+        
+        for (const sceneData of spaceData.scenes) {
+          await storage.createScene({
+            spaceId: space.id,
+            name: sceneData.name,
+            description: sceneData.description || null,
+            floorplanUrls: sceneData.floorplanUrls || [],
+          });
+        }
+      }
+      
+      await storage.updateVenue(data.venueId, { 
+        onboardingStep: 3,
+        status: "completed" 
+      });
+      
+      return res.json({ success: true, venueId: data.venueId });
+    } catch (error: any) {
+      console.error("Step 3 error:", error);
+      return res.status(400).json({ error: error.message || "Invalid data" });
+    }
   });
 
   app.post("/api/venues/onboard", async (req: Request, res: Response) => {

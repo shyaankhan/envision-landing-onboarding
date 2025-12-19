@@ -225,12 +225,10 @@ function LandingPagePreview({
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-xl overflow-hidden shadow-2xl w-full max-w-5xl max-h-[90vh] sm:h-[600px] flex flex-col sm:flex-row mx-4"
+        className="bg-white rounded-xl overflow-hidden shadow-2xl w-full max-w-5xl max-h-[90vh] sm:h-[800px] flex flex-col sm:flex-row mx-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <div
-          className="flex-1 flex flex-col items-center justify-center p-6 sm:p-12 bg-[#f8f7f5] order-2 sm:order-1"
-        >
+        <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-12 bg-[#f8f7f5] order-2 sm:order-1">
           {logoUrl && (
             <img
               src={logoUrl}
@@ -618,9 +616,8 @@ function SceneCard({
             {floorplans.length > 0 && (
               <div className="flex items-center gap-1 text-neutral-400">
                 <span className="text-xs">
-                  {floorplans.length} Floorplan
-                  {floorplans.length === 1 ? "" : "s"}
-                  uploaded
+                  {floorplans.length} floorplan
+                  {floorplans.length === 1 ? " " : "s "} uploaded
                 </span>
               </div>
             )}
@@ -984,8 +981,9 @@ export default function Onboarding() {
             You're all set!
           </h1>
           <p className="text-neutral-600 max-w-md">
-            Your venue is now configured. Couples will be able to visualize
-            their dream wedding at your beautiful spaces.
+            You're one step closer to having your clients visualize their dream
+            events at your space! We will review your details and follow up
+            shortly.
           </p>
         </div>
       </div>

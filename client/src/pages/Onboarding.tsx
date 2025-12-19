@@ -1030,7 +1030,15 @@ export default function Onboarding() {
           ))}
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+        <form 
+          onSubmit={handleSubmit(onSubmit)} 
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
+              e.preventDefault();
+            }
+          }}
+          className="space-y-8"
+        >
           {step === 1 && (
             <div className="space-y-6">
               <div className="space-y-1">

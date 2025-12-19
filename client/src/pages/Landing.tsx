@@ -44,26 +44,6 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="py-16 sm:py-24">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-10">
-              <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900">
-                See the transformation
-              </h2>
-              <p className="mt-3 text-gray-600">
-                From empty spaces to stunning wedding setups in seconds
-              </p>
-            </div>
-            <div className="rounded-2xl overflow-hidden shadow-xl">
-              <img 
-                src="/before-after.png" 
-                alt="Before and after Envision transformation" 
-                className="w-full h-auto"
-              />
-            </div>
-          </div>
-        </section>
-
         <section className="py-20 bg-gray-50">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid md:grid-cols-3 gap-8">

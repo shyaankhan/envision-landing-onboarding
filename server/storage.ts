@@ -7,14 +7,17 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   
   createVenue(venue: InsertVenue): Promise<Venue>;
+  updateVenue(id: string, venue: Partial<InsertVenue>): Promise<Venue | undefined>;
   getVenue(id: string): Promise<Venue | undefined>;
   getAllVenues(): Promise<Venue[]>;
   
   createSpace(space: InsertSpace): Promise<Space>;
   getSpacesByVenue(venueId: string): Promise<Space[]>;
+  deleteSpacesByVenue(venueId: string): Promise<void>;
   
   createScene(scene: InsertScene): Promise<Scene>;
   getScenesBySpace(spaceId: string): Promise<Scene[]>;
+  deleteScenesBySpace(spaceId: string): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -53,13 +56,33 @@ export class MemStorage implements IStorage {
       id,
       name: insertVenue.name,
       location: insertVenue.location,
-      contactName: insertVenue.contactName ?? null,
-      contactEmail: insertVenue.contactEmail ?? null,
-      contactPhone: insertVenue.contactPhone ?? null,
+      logoUrl: insertVenue.logoUrl ?? null,
+      coverPhotoUrl: insertVenue.coverPhotoUrl ?? null,
+      brandColor: insertVenue.brandColor ?? null,
+      status: insertVenue.status ?? "draft",
+      onboardingStep: insertVenue.onboardingStep ?? 1,
       createdAt: new Date(),
     };
     this.venues.set(id, venue);
     return venue;
+  }
+
+  async updateVenue(id: string, updates: Partial<InsertVenue>): Promise<Venue | undefined> {
+    const venue = this.venues.get(id);
+    if (!venue) return undefined;
+    
+    const updatedVenue: Venue = {
+      ...venue,
+      name: updates.name ?? venue.name,
+      location: updates.location ?? venue.location,
+      logoUrl: updates.logoUrl !== undefined ? updates.logoUrl : venue.logoUrl,
+      coverPhotoUrl: updates.coverPhotoUrl !== undefined ? updates.coverPhotoUrl : venue.coverPhotoUrl,
+      brandColor: updates.brandColor !== undefined ? updates.brandColor : venue.brandColor,
+      status: updates.status ?? venue.status,
+      onboardingStep: updates.onboardingStep ?? venue.onboardingStep,
+    };
+    this.venues.set(id, updatedVenue);
+    return updatedVenue;
   }
 
   async getVenue(id: string): Promise<Venue | undefined> {
@@ -91,6 +114,16 @@ export class MemStorage implements IStorage {
     );
   }
 
+  async deleteSpacesByVenue(venueId: string): Promise<void> {
+    const spacesToDelete = Array.from(this.spaces.values()).filter(
+      (space) => space.venueId === venueId
+    );
+    for (const space of spacesToDelete) {
+      await this.deleteScenesBySpace(space.id);
+      this.spaces.delete(space.id);
+    }
+  }
+
   async createScene(insertScene: InsertScene): Promise<Scene> {
     const id = randomUUID();
     const scene: Scene = { 
@@ -109,6 +142,15 @@ export class MemStorage implements IStorage {
     return Array.from(this.scenes.values()).filter(
       (scene) => scene.spaceId === spaceId
     );
+  }
+
+  async deleteScenesBySpace(spaceId: string): Promise<void> {
+    const scenesToDelete = Array.from(this.scenes.values()).filter(
+      (scene) => scene.spaceId === spaceId
+    );
+    for (const scene of scenesToDelete) {
+      this.scenes.delete(scene.id);
+    }
   }
 }
 

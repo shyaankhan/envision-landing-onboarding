@@ -16,6 +16,8 @@ export const venues = pgTable("venues", {
   logoUrl: text("logo_url"),
   coverPhotoUrl: text("cover_photo_url"),
   brandColor: text("brand_color"),
+  status: text("status").notNull().default("draft"),
+  onboardingStep: integer("onboarding_step").notNull().default(1),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

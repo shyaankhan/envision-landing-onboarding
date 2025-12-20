@@ -886,6 +886,7 @@ export default function Onboarding() {
         const parsed = JSON.parse(savedData);
         if (parsed.formData) {
           form.reset(parsed.formData);
+          setNewSpaceIndices(new Set());
         }
         if (parsed.step) {
           setStep(parsed.step);

@@ -405,11 +405,19 @@ function SpaceCardStep2({
   watch: any;
   isNew?: boolean;
 }) {
-  const [isEditing, setIsEditing] = useState(isNew);
   const imageUrl = watch(`spaces.${index}.imageUrl`);
   const spaceName = watch(`spaces.${index}.name`);
   const spaceDescription = watch(`spaces.${index}.description`);
   const maxCapacity = watch(`spaces.${index}.maxCapacity`);
+
+  const isIncomplete = !spaceName || spaceName.trim().length === 0;
+  const [isEditing, setIsEditing] = useState(isNew || isIncomplete);
+
+  useEffect(() => {
+    if (isIncomplete && !isEditing) {
+      setIsEditing(true);
+    }
+  }, [isIncomplete, isEditing]);
 
   const canFinish = spaceName && spaceName.trim().length > 0;
 

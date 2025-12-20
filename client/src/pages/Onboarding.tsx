@@ -1228,6 +1228,27 @@ export default function Onboarding() {
           ))}
         </div>
 
+        {step > 1 && venueName && (
+          <div className="flex items-center justify-between mb-6 p-4 bg-neutral-50 rounded-lg border border-neutral-200">
+            <div className="flex items-center gap-3">
+              <Building2 className="w-5 h-5 text-neutral-500" />
+              <span className="font-medium text-neutral-900">{venueName}</span>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                localStorage.removeItem(LOCAL_STORAGE_KEY);
+                window.location.reload();
+              }}
+              className="text-neutral-500 hover:text-neutral-700"
+            >
+              Restart
+            </Button>
+          </div>
+        )}
+
         <form
           onSubmit={handleSubmit(onSubmit)}
           onKeyDown={(e) => {

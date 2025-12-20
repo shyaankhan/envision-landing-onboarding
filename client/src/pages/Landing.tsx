@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { ArrowRight, Building2, Camera, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 
 export default function Landing() {
   return (
@@ -24,22 +25,32 @@ export default function Landing() {
       </nav>
 
       <main>
-        <section className="py-20 sm:py-32">
+        <section className="py-12 sm:py-20 lg:py-24">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-gray-900 tracking-tight leading-tight">
-                AI-powered venue visualization
-              </h1>
-              <p className="mt-6 text-lg sm:text-xl text-gray-600 leading-relaxed">
-                Transform how couples envision their wedding day. Our AI design software helps venues showcase endless possibilities for their spaces.
-              </p>
-              <div className="mt-10 flex flex-col sm:flex-row gap-4">
-                <Link href="/onboarding">
-                  <Button size="lg" className="w-full sm:w-auto gap-2">
-                    Get Started
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
+            <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+              <div>
+                <h1 className="text-4xl sm:text-5xl lg:text-5xl font-semibold text-gray-900 tracking-tight leading-tight">
+                  AI-powered venue visualization
+                </h1>
+                <p className="mt-6 text-lg sm:text-xl text-gray-600 leading-relaxed">
+                  Transform how couples envision their wedding day. Our AI design software helps venues showcase endless possibilities for their spaces.
+                </p>
+                <div className="mt-10 flex flex-col sm:flex-row gap-4">
+                  <Link href="/onboarding">
+                    <Button size="lg" className="w-full sm:w-auto gap-2">
+                      Get Started
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+              <div className="lg:pl-8">
+                <BeforeAfterSlider
+                  beforeImage="/venue-before.jpg"
+                  afterImage="/venue-after.jpg"
+                  beforeLabel="Before"
+                  afterLabel="After Envision"
+                />
               </div>
             </div>
           </div>

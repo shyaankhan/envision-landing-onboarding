@@ -30,10 +30,10 @@ export default function Landing() {
             <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
               <div>
                 <h1 className="text-4xl sm:text-5xl lg:text-5xl font-semibold text-gray-900 tracking-tight leading-tight">
-                  AI-powered venue visualization
+                  Close more bookings with instant venue visualization
                 </h1>
                 <p className="mt-6 text-lg sm:text-xl text-gray-600 leading-relaxed">
-                  Transform how clients envision their events. Our AI design software helps venues showcase endless possibilities for their spaces.
+                  Help clients see exactly how their event will look—in your actual space. Generate photo-realistic setups in seconds.
                 </p>
                 <div className="mt-10 flex flex-col sm:flex-row gap-4">
                   <Link href="/onboarding">
@@ -60,7 +60,7 @@ export default function Landing() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-3xl sm:text-4xl font-semibold text-gray-900">
-                The problem with selling empty rooms
+                Empty rooms don't sell themselves
               </h2>
             </div>
             <div className="grid md:grid-cols-3 gap-8">
@@ -72,7 +72,7 @@ export default function Landing() {
                   The Imagination Gap
                 </h3>
                 <p className="text-gray-600">
-                  Clients struggle to visualize their event in an empty room or off a 2D floorplan.
+                  Clients can't picture their event staring at an empty ballroom or a flat floorplan.
                 </p>
               </div>
               <div className="p-6 bg-white rounded-xl">
@@ -83,7 +83,7 @@ export default function Landing() {
                   The Pinterest Trap
                 </h3>
                 <p className="text-gray-600">
-                  Showing generic inspiration photos sets unrealistic expectations and doesn't sell your specific architecture.
+                  Inspiration photos set expectations you can't deliver—and don't showcase what makes your space special.
                 </p>
               </div>
               <div className="p-6 bg-white rounded-xl">
@@ -91,10 +91,10 @@ export default function Landing() {
                   <Clock className="h-6 w-6 text-yellow-600" />
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  The Time Sink
+                  The Momentum Killer
                 </h3>
                 <p className="text-gray-600">
-                  Waiting days for expensive 3D renders kills deal momentum.
+                  Every back-and-forth email and "let me think about it" is another chance to lose the booking.
                 </p>
               </div>
             </div>
@@ -118,7 +118,7 @@ export default function Landing() {
                   Select Your Space
                 </h3>
                 <p className="text-gray-600">
-                  Choose your ballroom, terrace, or lobby from your pre-loaded venue profile.
+                  Choose your ballroom, terrace, or lobby from your venue profile.
                 </p>
               </div>
               <div className="text-center p-6">
@@ -130,7 +130,7 @@ export default function Landing() {
                   Describe the Vision
                 </h3>
                 <p className="text-gray-600">
-                  Type a prompt (e.g., "Elegant gala, warm lighting, gold accents") or upload an inspo board.
+                  Type a prompt or upload an inspo board. "Corporate gala, moody lighting, long banquet tables"—whatever they want.
                 </p>
               </div>
               <div className="text-center p-6">
@@ -142,7 +142,7 @@ export default function Landing() {
                   Close the Deal
                 </h3>
                 <p className="text-gray-600">
-                  In 30 seconds, get a photo-realistic image of that setup in your room.
+                  In seconds, watch their face change when they see their event in your room.
                 </p>
               </div>
             </div>
@@ -165,7 +165,7 @@ export default function Landing() {
                   Site Visits
                 </h3>
                 <p className="text-gray-600">
-                  Wow clients on the iPad while walking the room.
+                  Pull out the iPad mid-tour. Watch "maybe" turn into "when can we sign?"
                 </p>
               </div>
               <div className="p-6 bg-white rounded-xl">
@@ -176,7 +176,7 @@ export default function Landing() {
                   RFP Responses
                 </h3>
                 <p className="text-gray-600">
-                  Reply to leads with custom visuals, not just a PDF rate card.
+                  Reply to inquiries with their event visualized—not another PDF they'll forget.
                 </p>
               </div>
               <div className="p-6 bg-white rounded-xl">
@@ -187,7 +187,7 @@ export default function Landing() {
                   Upselling
                 </h3>
                 <p className="text-gray-600">
-                  Show them why the upgraded lighting package is worth it.
+                  Make the upgraded lighting package a no-brainer when they see the difference.
                 </p>
               </div>
             </div>
@@ -196,7 +196,7 @@ export default function Landing() {
                 <div className="text-4xl text-gray-300">"</div>
                 <div>
                   <p className="text-lg text-gray-700 italic mb-4">
-                    Envision has transformed how we close venue bookings. Clients can finally see their vision come to life in our space.
+                    We used to lose clients who 'just couldn't picture it.' Now they're signing on the first visit.
                   </p>
                   <p className="text-sm text-gray-500">— Early Access Partner</p>
                 </div>
@@ -208,10 +208,10 @@ export default function Landing() {
         <section className="py-20">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 className="text-3xl sm:text-4xl font-semibold text-gray-900 mb-6">
-              This isn't generic AI.
+              Your venue. Not a hallucination.
             </h2>
             <p className="text-lg sm:text-xl text-gray-600 leading-relaxed">
-              Midjourney and generic tools create hallucinations of rooms that don't exist. Envision respects your architecture. We keep your walls, windows, and floors exact, changing only the decor and layout.
+              Generic AI tools invent rooms that don't exist. Envision keeps your walls, windows, and architecture exactly as they are—only the décor and layout change. Clients see your space, not a fantasy.
             </p>
           </div>
         </section>
@@ -219,7 +219,7 @@ export default function Landing() {
         <section className="py-20 bg-gray-900">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 className="text-3xl sm:text-4xl font-semibold text-white mb-6">
-              Ready to fill your calendar?
+              Stop losing clients to "we need to think about it."
             </h2>
             <div className="mt-8">
               <Link href="/onboarding">

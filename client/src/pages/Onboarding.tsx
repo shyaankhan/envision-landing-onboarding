@@ -20,6 +20,7 @@ import {
   Eye,
   FileImage,
   Sparkles,
+  FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -117,7 +118,7 @@ function LogoUpload({
             type="file"
             className="hidden"
             onChange={handleUpload}
-            accept="image/*,.svg,image/svg+xml"
+            accept="image/*,.svg,image/svg+xml,.png,.jpg,.jpeg,.webp,.gif"
             disabled={uploading}
           />
           <div className="flex flex-col items-center gap-1 text-neutral-400">
@@ -126,7 +127,7 @@ function LogoUpload({
           </div>
         </label>
       )}
-      <p className="text-xs text-neutral-500">Square format, SVG supported</p>
+      <p className="text-xs text-neutral-500">PNG, JPG, WebP, GIF, or SVG</p>
     </div>
   );
 }
@@ -696,24 +697,34 @@ function SceneCard({
             JPG, PNG, WebP, or PDF
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            {floorplans.map((url, i) => (
-              <div key={i} className="relative w-20 h-20">
-                <img
-                  src={url}
-                  alt={`Floorplan ${i + 1}`}
-                  className="w-full h-full object-cover rounded border border-neutral-200"
-                />
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFloorplans((prev) => prev.filter((_, idx) => idx !== i))
-                  }
-                  className="absolute -top-1 -right-1 p-0.5 bg-white rounded-full shadow-sm border border-neutral-200"
-                >
-                  <X className="w-2.5 h-2.5 text-neutral-500" />
-                </button>
-              </div>
-            ))}
+            {floorplans.map((url, i) => {
+              const isPdf = url.toLowerCase().endsWith('.pdf') || url.includes('application/pdf');
+              return (
+                <div key={i} className="relative w-20 h-20">
+                  {isPdf ? (
+                    <div className="w-full h-full rounded border border-neutral-200 bg-neutral-50 flex flex-col items-center justify-center">
+                      <FileText className="w-6 h-6 text-red-500" />
+                      <span className="text-[10px] text-neutral-500 mt-1">PDF</span>
+                    </div>
+                  ) : (
+                    <img
+                      src={url}
+                      alt={`Floorplan ${i + 1}`}
+                      className="w-full h-full object-cover rounded border border-neutral-200"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFloorplans((prev) => prev.filter((_, idx) => idx !== i))
+                    }
+                    className="absolute -top-1 -right-1 p-0.5 bg-white rounded-full shadow-sm border border-neutral-200"
+                  >
+                    <X className="w-2.5 h-2.5 text-neutral-500" />
+                  </button>
+                </div>
+              );
+            })}
             <label className="w-20 h-20 border border-dashed border-neutral-300 rounded flex items-center justify-center cursor-pointer hover:border-neutral-400 transition-colors">
               <input
                 type="file"

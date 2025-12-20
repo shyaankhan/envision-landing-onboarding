@@ -243,7 +243,7 @@ function LandingPagePreview({
               fontWeight: 600,
             }}
           >
-            Bring your dream wedding to life at{" "}
+            Bring your dream event to life at{" "}
             <span className="underline decoration-1 underline-offset-4">
               {venueName || "Your Venue"}
             </span>
@@ -676,7 +676,7 @@ function SceneCard({
           <Label className="text-sm text-neutral-600">Scene Name</Label>
           <Input
             {...register(`spaces.${spaceIndex}.scenes.${sceneIndex}.name`)}
-            placeholder="e.g., Wedding Ceremony, Cocktail Hour"
+            placeholder="e.g., Gala Dinner, Cocktail Reception"
             className="mt-1"
           />
           {errors?.spaces?.[spaceIndex]?.scenes?.[sceneIndex]?.name && (
@@ -1319,7 +1319,7 @@ export default function Onboarding() {
                   Your Spaces
                 </h2>
                 <p className="text-sm text-neutral-500 mb-6">
-                  Add each event space where couples can host their celebration
+                  Add each event space where clients can host their events
                 </p>
 
               <div className="space-y-4">

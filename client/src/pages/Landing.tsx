@@ -33,7 +33,7 @@ export default function Landing() {
                   AI-powered venue visualization
                 </h1>
                 <p className="mt-6 text-lg sm:text-xl text-gray-600 leading-relaxed">
-                  Transform how couples envision their wedding day. Our AI design software helps venues showcase endless possibilities for their spaces.
+                  Transform how clients envision their events. Our AI design software helps venues showcase endless possibilities for their spaces.
                 </p>
                 <div className="mt-10 flex flex-col sm:flex-row gap-4">
                   <Link href="/onboarding">
@@ -130,7 +130,7 @@ export default function Landing() {
                   Describe the Vision
                 </h3>
                 <p className="text-gray-600">
-                  Type a prompt (e.g., "Boho chic wedding, sunset lighting, dusty rose florals") or upload an inspo board.
+                  Type a prompt (e.g., "Elegant gala, warm lighting, gold accents") or upload an inspo board.
                 </p>
               </div>
               <div className="text-center p-6">

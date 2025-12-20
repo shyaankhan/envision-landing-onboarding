@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
+
+const LOCAL_STORAGE_KEY = "envision_onboarding_draft";
 import {
   Plus,
   Trash2,
@@ -855,6 +857,7 @@ export default function Onboarding() {
   const [showPreview, setShowPreview] = useState(false);
   const [venueId, setVenueId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [hasLoadedFromStorage, setHasLoadedFromStorage] = useState(false);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -875,6 +878,56 @@ export default function Onboarding() {
       ],
     },
   });
+
+  useEffect(() => {
+    const savedData = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (savedData) {
+      try {
+        const parsed = JSON.parse(savedData);
+        if (parsed.formData) {
+          form.reset(parsed.formData);
+        }
+        if (parsed.step) {
+          setStep(parsed.step);
+        }
+        if (parsed.venueId) {
+          setVenueId(parsed.venueId);
+        }
+      } catch (e) {
+        console.error("Failed to parse saved draft:", e);
+      }
+    }
+    setHasLoadedFromStorage(true);
+  }, []);
+
+  const saveToLocalStorage = useCallback(() => {
+    const formData = form.getValues();
+    const dataToSave = {
+      formData,
+      step,
+      venueId,
+      savedAt: Date.now(),
+    };
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(dataToSave));
+  }, [form, step, venueId]);
+
+  useEffect(() => {
+    if (!hasLoadedFromStorage) return;
+    const subscription = form.watch(() => {
+      saveToLocalStorage();
+    });
+    return () => subscription.unsubscribe();
+  }, [form, hasLoadedFromStorage, saveToLocalStorage]);
+
+  useEffect(() => {
+    if (hasLoadedFromStorage) {
+      saveToLocalStorage();
+    }
+  }, [step, venueId, hasLoadedFromStorage, saveToLocalStorage]);
+
+  const clearLocalStorage = () => {
+    localStorage.removeItem(LOCAL_STORAGE_KEY);
+  };
 
   const {
     register,
@@ -927,6 +980,7 @@ export default function Onboarding() {
       return res.json();
     },
     onSuccess: () => {
+      clearLocalStorage();
       setSubmitted(true);
       toast({
         title: "Success!",

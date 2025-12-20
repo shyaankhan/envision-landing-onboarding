@@ -1,5 +1,6 @@
-import { type User, type InsertUser, type Venue, type InsertVenue, type Space, type InsertSpace, type Scene, type InsertScene } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { type User, type InsertUser, type Venue, type InsertVenue, type Space, type InsertSpace, type Scene, type InsertScene, users, venues, spaces, scenes } from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -20,138 +21,75 @@ export interface IStorage {
   deleteScenesBySpace(spaceId: string): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private venues: Map<string, Venue>;
-  private spaces: Map<string, Space>;
-  private scenes: Map<string, Scene>;
-
-  constructor() {
-    this.users = new Map();
-    this.venues = new Map();
-    this.spaces = new Map();
-    this.scenes = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const result = await db.select().from(users).where(eq(users.id, id));
+    return result[0];
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const result = await db.select().from(users).where(eq(users.username, username));
+    return result[0];
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const result = await db.insert(users).values(insertUser).returning();
+    return result[0];
   }
 
   async createVenue(insertVenue: InsertVenue): Promise<Venue> {
-    const id = randomUUID();
-    const venue: Venue = { 
-      id,
-      name: insertVenue.name,
-      location: insertVenue.location,
-      logoUrl: insertVenue.logoUrl ?? null,
-      coverPhotoUrl: insertVenue.coverPhotoUrl ?? null,
-      brandColor: insertVenue.brandColor ?? null,
-      status: insertVenue.status ?? "draft",
-      onboardingStep: insertVenue.onboardingStep ?? 1,
-      createdAt: new Date(),
-    };
-    this.venues.set(id, venue);
-    return venue;
+    const result = await db.insert(venues).values(insertVenue).returning();
+    return result[0];
   }
 
   async updateVenue(id: string, updates: Partial<InsertVenue>): Promise<Venue | undefined> {
-    const venue = this.venues.get(id);
-    if (!venue) return undefined;
-    
-    const updatedVenue: Venue = {
-      ...venue,
-      name: updates.name ?? venue.name,
-      location: updates.location ?? venue.location,
-      logoUrl: updates.logoUrl !== undefined ? updates.logoUrl : venue.logoUrl,
-      coverPhotoUrl: updates.coverPhotoUrl !== undefined ? updates.coverPhotoUrl : venue.coverPhotoUrl,
-      brandColor: updates.brandColor !== undefined ? updates.brandColor : venue.brandColor,
-      status: updates.status ?? venue.status,
-      onboardingStep: updates.onboardingStep ?? venue.onboardingStep,
-    };
-    this.venues.set(id, updatedVenue);
-    return updatedVenue;
+    const result = await db.update(venues).set(updates).where(eq(venues.id, id)).returning();
+    return result[0];
   }
 
   async getVenue(id: string): Promise<Venue | undefined> {
-    return this.venues.get(id);
+    const result = await db.select().from(venues).where(eq(venues.id, id));
+    return result[0];
   }
 
   async getAllVenues(): Promise<Venue[]> {
-    return Array.from(this.venues.values());
+    return await db.select().from(venues);
   }
 
   async createSpace(insertSpace: InsertSpace): Promise<Space> {
-    const id = randomUUID();
-    const space: Space = { 
-      id,
-      venueId: insertSpace.venueId,
-      name: insertSpace.name,
-      description: insertSpace.description ?? null,
-      maxCapacity: insertSpace.maxCapacity ?? null,
-      imageUrl: insertSpace.imageUrl ?? null,
-      createdAt: new Date(),
-    };
-    this.spaces.set(id, space);
-    return space;
+    const result = await db.insert(spaces).values(insertSpace).returning();
+    return result[0];
   }
 
   async getSpacesByVenue(venueId: string): Promise<Space[]> {
-    return Array.from(this.spaces.values()).filter(
-      (space) => space.venueId === venueId
-    );
+    return await db.select().from(spaces).where(eq(spaces.venueId, venueId));
   }
 
   async deleteSpacesByVenue(venueId: string): Promise<void> {
-    const spacesToDelete = Array.from(this.spaces.values()).filter(
-      (space) => space.venueId === venueId
-    );
-    for (const space of spacesToDelete) {
+    const venueSpaces = await this.getSpacesByVenue(venueId);
+    for (const space of venueSpaces) {
       await this.deleteScenesBySpace(space.id);
-      this.spaces.delete(space.id);
     }
+    await db.delete(spaces).where(eq(spaces.venueId, venueId));
   }
 
   async createScene(insertScene: InsertScene): Promise<Scene> {
-    const id = randomUUID();
-    const scene: Scene = { 
-      id,
-      spaceId: insertScene.spaceId,
+    const result = await db.insert(scenes).values({
       name: insertScene.name,
-      description: insertScene.description ?? null,
-      floorplanUrls: (insertScene.floorplanUrls as string[]) ?? [],
-      createdAt: new Date(),
-    };
-    this.scenes.set(id, scene);
-    return scene;
+      spaceId: insertScene.spaceId,
+      description: insertScene.description,
+      floorplanUrls: Array.isArray(insertScene.floorplanUrls) ? insertScene.floorplanUrls : [],
+    }).returning();
+    return result[0];
   }
 
   async getScenesBySpace(spaceId: string): Promise<Scene[]> {
-    return Array.from(this.scenes.values()).filter(
-      (scene) => scene.spaceId === spaceId
-    );
+    return await db.select().from(scenes).where(eq(scenes.spaceId, spaceId));
   }
 
   async deleteScenesBySpace(spaceId: string): Promise<void> {
-    const scenesToDelete = Array.from(this.scenes.values()).filter(
-      (scene) => scene.spaceId === spaceId
-    );
-    for (const scene of scenesToDelete) {
-      this.scenes.delete(scene.id);
-    }
+    await db.delete(scenes).where(eq(scenes.spaceId, spaceId));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

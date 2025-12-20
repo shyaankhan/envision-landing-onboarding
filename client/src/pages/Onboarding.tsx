@@ -1113,19 +1113,38 @@ export default function Onboarding() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center p-4">
-        <div className="text-center space-y-4">
-          <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center">
-            <Check className="w-8 h-8 text-green-600" />
+      <div className="min-h-screen bg-white">
+        <nav className="border-b border-gray-100">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between items-center h-16">
+              <Link href="/">
+                <div className="flex items-center gap-2 cursor-pointer">
+                  <Sparkles className="h-6 w-6 text-gray-900" />
+                  <span className="text-xl font-semibold text-gray-900">Envision</span>
+                </div>
+              </Link>
+              <div className="flex items-center gap-6">
+                <span className="text-sm font-medium text-gray-900">
+                  Venue Onboarding
+                </span>
+              </div>
+            </div>
           </div>
-          <h1 className="text-2xl font-semibold text-neutral-900">
-            You're all set!
-          </h1>
-          <p className="text-neutral-600 max-w-md">
-            You're one step closer to having your clients visualize their dream
-            events at your space! We will review your details and follow up
-            shortly.
-          </p>
+        </nav>
+        <div className="flex items-center justify-center p-4" style={{ minHeight: 'calc(100vh - 64px)' }}>
+          <div className="text-center space-y-4">
+            <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center">
+              <Check className="w-8 h-8 text-green-600" />
+            </div>
+            <h1 className="text-2xl font-semibold text-neutral-900">
+              You're all set!
+            </h1>
+            <p className="text-neutral-600 max-w-md">
+              You're one step closer to having your clients visualize their dream
+              events at your space! We will review your details and follow up
+              shortly.
+            </p>
+          </div>
         </div>
       </div>
     );

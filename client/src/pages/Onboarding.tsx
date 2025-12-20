@@ -118,7 +118,7 @@ function LogoUpload({
             type="file"
             className="hidden"
             onChange={handleUpload}
-            accept="image/*,.svg,image/svg+xml,.png,.jpg,.jpeg,.webp,.gif"
+            accept="image/*,.svg,image/svg+xml,.png,.jpg,.jpeg,.webp"
             disabled={uploading}
           />
           <div className="flex flex-col items-center gap-1 text-neutral-400">
@@ -127,7 +127,7 @@ function LogoUpload({
           </div>
         </label>
       )}
-      <p className="text-xs text-neutral-500">PNG, JPG, WebP, GIF, or SVG</p>
+      <p className="text-xs text-neutral-500">PNG / JPG / WebP / SVG</p>
     </div>
   );
 }
@@ -201,7 +201,7 @@ function CoverPhotoUpload({
           </div>
         </label>
       )}
-      <p className="text-xs text-neutral-500">Portrait, JPG/PNG/WebP</p>
+      <p className="text-xs text-neutral-500">JPG / PNG / WebP</p>
     </div>
   );
 }
@@ -1297,9 +1297,6 @@ export default function Onboarding() {
                         className="w-24 font-mono text-sm"
                       />
                     </div>
-                    <p className="text-xs text-neutral-400 mt-2">
-                      Used for buttons
-                    </p>
                   </div>
                 </div>
               </Card>

@@ -39,6 +39,7 @@ export function BeforeAfterSlider({
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
+    e.preventDefault();
     handleMove(e.touches[0].clientX);
   };
 
@@ -49,7 +50,7 @@ export function BeforeAfterSlider({
   return (
     <div
       ref={containerRef}
-      className="relative w-full aspect-[4/5] rounded-2xl overflow-hidden cursor-ew-resize select-none shadow-2xl"
+      className="relative w-full aspect-[4/5] rounded-2xl overflow-hidden cursor-ew-resize select-none shadow-2xl touch-none"
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}

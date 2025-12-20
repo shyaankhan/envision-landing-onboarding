@@ -38,7 +38,7 @@ export default function Landing() {
                 <div className="mt-10 flex flex-col sm:flex-row gap-4">
                   <Link href="/onboarding">
                     <Button size="lg" className="w-full sm:w-auto gap-2">
-                      Get Early Access
+                      Onboard Your Venue
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </Link>
@@ -224,7 +224,7 @@ export default function Landing() {
             <div className="mt-8">
               <Link href="/onboarding">
                 <Button size="lg" variant="secondary" className="gap-2">
-                  Get Early Access
+                  Onboard Your Venue
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>

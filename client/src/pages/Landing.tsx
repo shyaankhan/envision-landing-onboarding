@@ -130,7 +130,7 @@ export default function Landing() {
                   Describe the Vision
                 </h3>
                 <p className="text-gray-600">
-                  Type a prompt or upload an inspo board. "Corporate gala, moody lighting, long banquet tables"—whatever they want.
+                  Type a prompt like "Romantic garden wedding, candlelit tables" or upload an inspo board.
                 </p>
               </div>
               <div className="text-center p-6">

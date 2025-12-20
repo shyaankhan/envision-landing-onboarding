@@ -574,6 +574,7 @@ function SceneCard({
   errors,
   remove,
   watch,
+  setValue,
   isNew = false,
 }: {
   spaceIndex: number;
@@ -582,15 +583,21 @@ function SceneCard({
   errors: any;
   remove: () => void;
   watch: any;
+  setValue: any;
   isNew?: boolean;
 }) {
-  const [isEditing, setIsEditing] = useState(isNew);
-  const [floorplans, setFloorplans] = useState<string[]>([]);
-
   const sceneName = watch(`spaces.${spaceIndex}.scenes.${sceneIndex}.name`);
   const sceneDescription = watch(
     `spaces.${spaceIndex}.scenes.${sceneIndex}.description`,
   );
+  const existingFloorplans = watch(`spaces.${spaceIndex}.scenes.${sceneIndex}.floorplanUrls`) || [];
+
+  const [isEditing, setIsEditing] = useState(isNew);
+  const [floorplans, setFloorplans] = useState<string[]>(existingFloorplans);
+
+  useEffect(() => {
+    setValue(`spaces.${spaceIndex}.scenes.${sceneIndex}.floorplanUrls`, floorplans);
+  }, [floorplans, setValue, spaceIndex, sceneIndex]);
 
   const canFinish = sceneName && sceneName.trim().length > 0;
 
@@ -769,6 +776,7 @@ function SpaceScenesCard({
   register,
   errors,
   watch,
+  setValue,
 }: {
   spaceIndex: number;
   spaceName: string;
@@ -777,6 +785,7 @@ function SpaceScenesCard({
   register: any;
   errors: any;
   watch: any;
+  setValue: any;
 }) {
   const {
     fields: sceneFields,
@@ -843,6 +852,7 @@ function SpaceScenesCard({
               });
             }}
             watch={watch}
+            setValue={setValue}
             isNew={newSceneIndices.has(sceneIndex)}
           />
         ))}
@@ -1409,6 +1419,7 @@ export default function Onboarding() {
                       register={register}
                       errors={errors}
                       watch={watch}
+                      setValue={setValue}
                     />
                   ))}
                 </div>

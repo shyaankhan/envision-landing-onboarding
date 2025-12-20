@@ -967,6 +967,7 @@ export default function Onboarding() {
     trigger,
     setValue,
     watch,
+    reset,
   } = form;
 
   const {
@@ -1240,7 +1241,17 @@ export default function Onboarding() {
               size="sm"
               onClick={() => {
                 localStorage.removeItem(LOCAL_STORAGE_KEY);
-                window.location.reload();
+                reset({
+                  venueName: "",
+                  venueLocation: "",
+                  logoUrl: "",
+                  coverPhotoUrl: "",
+                  brandColor: "#1a1a1a",
+                  spaces: [{ name: "", description: "", maxCapacity: undefined, imageUrl: "", scenes: [] }],
+                });
+                setVenueId(null);
+                setNewSpaceIndices(new Set([0]));
+                setStep(1);
               }}
               className="text-neutral-500 hover:text-neutral-700"
             >

@@ -1085,36 +1085,40 @@ export default function Onboarding() {
           onClose={() => setShowPreview(false)}
         />
       )}
-      <div className="max-w-3xl mx-auto px-4 py-6 sm:py-12">
-        <div className="mb-6 sm:mb-10">
-          <div className="flex items-center gap-2 text-sm text-neutral-500 mb-3 sm:mb-4">
-            <Building2 className="w-4 h-4" />
-            <span>Venue Onboarding</span>
-          </div>
+      <div className="max-w-2xl mx-auto px-4 py-8 sm:py-12">
+        <div className="mb-8">
           <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-900 tracking-tight">
             Set up your venue
           </h1>
-          <p className="text-sm sm:text-base text-neutral-600 mt-2">
-            We'll personalize your AI design experience based on your venue's
-            unique spaces and branding.
+          <p className="text-sm sm:text-base text-neutral-500 mt-2">
+            Complete these steps to personalize your AI design experience.
           </p>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-2 mb-6 sm:mb-8">
-          {[1, 2, 3].map((s) => (
-            <div key={s} className="flex items-center">
-              <div
-                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-medium transition-colors ${
-                  step >= s
-                    ? "bg-neutral-900 text-white"
-                    : "bg-neutral-100 text-neutral-400"
-                }`}
-              >
-                {step > s ? <Check className="w-3 h-3 sm:w-4 sm:h-4" /> : s}
-              </div>
-              {s < 3 && (
+        <div className="flex items-center mb-10">
+          {[
+            { num: 1, label: "Details" },
+            { num: 2, label: "Spaces" },
+            { num: 3, label: "Scenes" },
+          ].map((s, i) => (
+            <div key={s.num} className="flex items-center flex-1 last:flex-none">
+              <div className="flex flex-col items-center">
                 <div
-                  className={`w-8 sm:w-12 h-0.5 ${step > s ? "bg-neutral-900" : "bg-neutral-200"}`}
+                  className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
+                    step >= s.num
+                      ? "bg-neutral-900 text-white"
+                      : "bg-neutral-100 text-neutral-400"
+                  }`}
+                >
+                  {step > s.num ? <Check className="w-5 h-5" /> : s.num}
+                </div>
+                <span className={`text-xs mt-2 ${step >= s.num ? "text-neutral-900 font-medium" : "text-neutral-400"}`}>
+                  {s.label}
+                </span>
+              </div>
+              {i < 2 && (
+                <div
+                  className={`flex-1 h-0.5 mx-3 ${step > s.num ? "bg-neutral-900" : "bg-neutral-200"}`}
                 />
               )}
             </div>
@@ -1128,21 +1132,14 @@ export default function Onboarding() {
               e.preventDefault();
             }
           }}
-          className="space-y-8"
+          className="space-y-6"
         >
           {step === 1 && (
-            <div className="space-y-4 sm:space-y-6">
-              <div className="space-y-1">
-                <h2 className="text-lg sm:text-xl font-medium text-neutral-900">
-                  Venue Details
+            <div className="space-y-6">
+              <Card className="p-6">
+                <h2 className="text-lg font-medium text-neutral-900 mb-4">
+                  Basic Information
                 </h2>
-                <p className="text-sm text-neutral-500">
-                  Basic information and branding for your personalized
-                  experience
-                </p>
-              </div>
-
-              <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label className="text-sm text-neutral-600">
@@ -1151,7 +1148,7 @@ export default function Onboarding() {
                     <Input
                       {...register("venueName")}
                       placeholder="The Grand Estate"
-                      className="mt-1"
+                      className="mt-1.5"
                     />
                     {errors.venueName && (
                       <p className="text-xs text-red-500 mt-1">
@@ -1162,7 +1159,7 @@ export default function Onboarding() {
 
                   <div>
                     <Label className="text-sm text-neutral-600">Location</Label>
-                    <div className="relative mt-1">
+                    <div className="relative mt-1.5">
                       <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
                       <Input
                         {...register("venueLocation")}
@@ -1177,87 +1174,82 @@ export default function Onboarding() {
                     )}
                   </div>
                 </div>
+              </Card>
 
-                <div className="border-t border-neutral-100 pt-6">
-                  <p className="text-sm font-medium text-neutral-700 mb-4">
-                    Branding
-                  </p>
+              <Card className="p-6">
+                <h2 className="text-lg font-medium text-neutral-900 mb-4">
+                  Branding
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                  <div>
+                    <Label className="text-sm text-neutral-600 mb-2 block">
+                      Logo
+                    </Label>
+                    <LogoUpload
+                      onUpload={(url) => setValue("logoUrl", url)}
+                      currentUrl={logoUrl}
+                    />
+                  </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
-                    <div>
-                      <Label className="text-sm text-neutral-600 mb-2 block">
-                        Logo
-                      </Label>
-                      <LogoUpload
-                        onUpload={(url) => setValue("logoUrl", url)}
-                        currentUrl={logoUrl}
+                  <div>
+                    <Label className="text-sm text-neutral-600 mb-2 block">
+                      Cover Photo
+                    </Label>
+                    <CoverPhotoUpload
+                      onUpload={(url) => setValue("coverPhotoUrl", url)}
+                      currentUrl={coverPhotoUrl}
+                    />
+                  </div>
+
+                  <div>
+                    <Label className="text-sm text-neutral-600 mb-2 block">
+                      Brand Color
+                    </Label>
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="color"
+                        value={brandColor}
+                        onChange={(e) =>
+                          setValue("brandColor", e.target.value)
+                        }
+                        className="w-12 h-12 rounded-lg border border-neutral-200 cursor-pointer"
+                      />
+                      <Input
+                        value={brandColor}
+                        onChange={(e) =>
+                          setValue("brandColor", e.target.value)
+                        }
+                        placeholder="#1a1a1a"
+                        className="w-24 font-mono text-sm"
                       />
                     </div>
-
-                    <div>
-                      <Label className="text-sm text-neutral-600 mb-2 block">
-                        Cover Photo
-                      </Label>
-                      <CoverPhotoUpload
-                        onUpload={(url) => setValue("coverPhotoUrl", url)}
-                        currentUrl={coverPhotoUrl}
-                      />
-                    </div>
-
-                    <div className="col-span-2 sm:col-span-1">
-                      <Label className="text-sm text-neutral-600 mb-2 block">
-                        Brand Color
-                      </Label>
-                      <div className="flex items-center gap-3">
-                        <input
-                          type="color"
-                          value={brandColor}
-                          onChange={(e) =>
-                            setValue("brandColor", e.target.value)
-                          }
-                          className="w-12 h-12 rounded-lg border border-neutral-200 cursor-pointer"
-                        />
-                        <Input
-                          value={brandColor}
-                          onChange={(e) =>
-                            setValue("brandColor", e.target.value)
-                          }
-                          placeholder="#1a1a1a"
-                          className="w-28 font-mono text-sm"
-                        />
-                      </div>
-                      <p className="text-xs text-neutral-500 mt-2">
-                        Used for buttons on your landing page
-                      </p>
-                    </div>
+                    <p className="text-xs text-neutral-400 mt-2">
+                      Used for buttons
+                    </p>
                   </div>
                 </div>
+              </Card>
 
-                <div className="border-t border-neutral-100 pt-6">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setShowPreview(true)}
-                    className="w-full"
-                  >
-                    <Eye className="w-4 h-4 mr-2" />
-                    Preview Landing Page
-                  </Button>
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowPreview(true)}
+                className="text-sm text-neutral-500 hover:text-neutral-900 transition-colors flex items-center gap-1.5 mx-auto"
+              >
+                <Eye className="w-4 h-4" />
+                Preview landing page
+              </button>
             </div>
           )}
 
           {step === 2 && (
-            <div className="space-y-4 sm:space-y-6">
-              <div className="space-y-1">
-                <h2 className="text-lg sm:text-xl font-medium text-neutral-900">
+            <div className="space-y-6">
+              <Card className="p-6">
+                <h2 className="text-lg font-medium text-neutral-900 mb-1">
                   Your Spaces
                 </h2>
-                <p className="text-sm text-neutral-500">
+                <p className="text-sm text-neutral-500 mb-6">
                   Add each event space where couples can host their celebration
                 </p>
-              </div>
 
               <div className="space-y-4">
                 {spaceFields.map((field, index) => (
@@ -1302,34 +1294,35 @@ export default function Onboarding() {
                   <Plus className="w-4 h-4 mr-2" /> Add Another Space
                 </Button>
               </div>
+              </Card>
             </div>
           )}
 
           {step === 3 && (
-            <div className="space-y-4 sm:space-y-6">
-              <div className="space-y-1">
-                <h2 className="text-lg sm:text-xl font-medium text-neutral-900">
+            <div className="space-y-6">
+              <Card className="p-6">
+                <h2 className="text-lg font-medium text-neutral-900 mb-1">
                   Scenes for Each Space
                 </h2>
-                <p className="text-sm text-neutral-500">
+                <p className="text-sm text-neutral-500 mb-6">
                   Define the different setup styles available in each space
                 </p>
-              </div>
 
-              <div className="space-y-6">
-                {spaces.map((space, index) => (
-                  <SpaceScenesCard
-                    key={index}
-                    spaceIndex={index}
-                    spaceName={space.name}
-                    spaceImage={space.imageUrl}
-                    control={control}
-                    register={register}
-                    errors={errors}
-                    watch={watch}
-                  />
-                ))}
-              </div>
+                <div className="space-y-6">
+                  {spaces.map((space, index) => (
+                    <SpaceScenesCard
+                      key={index}
+                      spaceIndex={index}
+                      spaceName={space.name}
+                      spaceImage={space.imageUrl}
+                      control={control}
+                      register={register}
+                      errors={errors}
+                      watch={watch}
+                    />
+                  ))}
+                </div>
+              </Card>
             </div>
           )}
 
